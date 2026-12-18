@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share a Founders Card</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F9F1E6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Founders">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐑</text></svg>">
+<!--
+  Mitch's PRIVATE page for handing out Founders Cards (2026-12-14).
+  Open it from his private link: /founders-share/#k=<page key>. The key is
+  remembered on this device after the first visit and wiped from the address
+  bar, so the page can be saved to the Home Screen without exposing it.
+
+  The database holds each card's link SEALED (AES-256-GCM); this page opens
+  them with a key derived from the page key. The page key itself is checked
+  server-side by hash. See supabase/migrations/20261214180000_founders_share_vault.sql
+  and scripts/founders/sealVault.js (KDF_PREFIX must match deriveKey below).
+
+  Cards 1-50 are the printed ones (Christmas cards); 51-100 are sent as links.
+-->
+<style>
+  :root {
+    --brown: #3F1702; --cream: #FAF5EC; --sky: #F9F1E6; --muted: #7A6A5A;
+    --line: #E8DCCB; --green: #2F7D4F; --card: #FFFFFF;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--sky); color: var(--brown); }
+  body {
+    font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+    padding: max(20px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom));
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 520px; margin: 0 auto; }
+  h1 { font-size: 28px; font-weight: 800; margin: 8px 0 4px; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .head .brand { width: 104px; height: auto; flex: none; }
+  .sub { color: var(--muted); margin: 0 0 18px; font-size: 15px; line-height: 1.4; }
+  .tabs { display: flex; gap: 6px; background: #EFE4D4; padding: 4px; border-radius: 14px; margin-bottom: 16px; }
+  .tabs button {
+    flex: 1; border: 0; background: transparent; color: var(--brown); font: inherit; font-weight: 700;
+    font-size: 14px; padding: 10px 4px; border-radius: 10px;
+  }
+  .tabs button[aria-selected="true"] { background: var(--card); box-shadow: 0 1px 3px rgba(63,23,2,.12); }
+  .count { font-weight: 600; color: var(--muted); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li {
+    background: var(--card); border-radius: 16px; padding: 14px 14px 14px 16px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 2px rgba(63,23,2,.06);
+  }
+  .num { font-weight: 800; font-size: 18px; min-width: 54px; }
+  .meta { flex: 1; min-width: 0; font-size: 14px; color: var(--muted); line-height: 1.3; }
+  .meta b { color: var(--brown); font-weight: 700; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+  .pill.claimed { background: #DDF0E3; color: var(--green); }
+  .pill.waiting { background: #F3EADC; color: var(--muted); }
+  .btn {
+    border: 0; font: inherit; font-weight: 800; font-size: 15px; border-radius: 12px; padding: 10px 16px;
+    background: var(--brown); color: #fff; box-shadow: 0 3px 0 #2A0F01; position: relative; top: 0;
+  }
+  .btn:active { top: 3px; box-shadow: 0 0 0 #2A0F01; }
+  .btn.ghost { background: transparent; color: var(--muted); box-shadow: none; font-weight: 700; padding: 8px 6px; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; }
+  .notice { background: var(--card); border-radius: 16px; padding: 22px; text-align: center; line-height: 1.45; }
+  /* the "who is it for" sheet */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(30,20,10,.35); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
+  .sheet {
+    background: var(--cream); width: 100%; max-width: 520px; border-radius: 22px 22px 0 0;
+    padding: 22px 18px max(22px, env(safe-area-inset-bottom));
+  }
+  .sheet h2 { margin: 0 0 4px; font-size: 22px; }
+  .sheet .preview { display: block; width: 132px; aspect-ratio: 1296 / 2196; margin: 0 auto 14px; border-radius: 12px; background: #EFE4D4; object-fit: cover; box-shadow: 0 2px 8px rgba(63,23,2,.18); }
+  .sheet p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .sheet input {
+    width: 100%; font: inherit; font-size: 17px; padding: 13px 14px; border-radius: 12px; border: 1.5px solid var(--line);
+    background: #fff; color: var(--brown); margin-bottom: 14px;
+  }
+  .sheet .row { display: flex; gap: 10px; }
+  .sheet .row .btn { flex: 1; padding: 14px; }
+  .toast {
+    position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    background: var(--brown); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 700; font-size: 14px; z-index: 20;
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <div>
+      <h1>Founders Cards</h1>
+      <p class="sub" id="summary">Loading…</p>
+    </div>
+    <img class="brand" src="/images/web/logo.webp" alt="SheepTalk">
+  </div>
+
+  <div id="locked" class="notice" hidden>This page is private. Open it from your private link.</div>
+  <div id="failed" class="notice" hidden>Couldn't load the cards. Check your connection and pull to refresh.</div>
+
+  <div id="app" hidden>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="print" aria-selected="true">Print <span class="count" id="c-print"></span></button>
+      <button role="tab" data-tab="digital" aria-selected="false">Digital <span class="count" id="c-digital"></span></button>
+      <button role="tab" data-tab="sent" aria-selected="false">Sent <span class="count" id="c-sent"></span></button>
+    </div>
+    <ul id="list"></ul>
+  </div>
+</main>
+
+<div class="sheet-bg" id="sheet" hidden>
+  <form class="sheet" id="sheet-form" autocomplete="off">
+    <img class="preview" id="sheet-img" alt="" hidden>
+    <h2 id="sheet-title">Founders Card</h2>
+    <p id="sheet-hint">Who's this one for? Just for your list, they won't see it.</p>
+    <input id="sheet-name" maxlength="120" placeholder="Name (optional)" enterkeyhint="send">
+    <div class="row">
+      <button type="button" class="btn ghost" id="sheet-cancel">Cancel</button>
+      <button type="submit" class="btn" id="sheet-go">Share</button>
+    </div>
+  </form>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  var SUPABASE_URL = 'https://jkcaismbcdrbrpzjejzb.supabase.co';
+  var SUPABASE_ANON_KEY = 'sb_publishable_b4KtbTcd8JAcAf94Fb_uIA_d4JJTUR7';
+  var KDF_PREFIX = 'sheeptalk-founders-vault-v1:'; // must match scripts/founders/sealVault.js
+  var STORE = 'sheeptalk-founders-share-key';
+  var PRINTED_MAX = 50; // cards 1-50 are printed; 51-100 go out as links
+
+  var cards = [];
+  var tab = 'print';
+  var key = null;
+  var cryptoKey = null;
+
+  function el(id) { return document.getElementById(id); }
+
+  // The key arrives once in #k=..., then lives on this device only.
+  function readKey() {
+    var m = /(?:^#|&)k=([A-Za-z0-9_-]{32,})/.exec(location.hash || '');
+    if (m) {
+      try { localStorage.setItem(STORE, m[1]); } catch (e) {}
+      history.replaceState(null, '', location.pathname);
+      return m[1];
+    }
+    try { return localStorage.getItem(STORE); } catch (e) { return null; }
+  }
+
+  function deriveKey(k) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(KDF_PREFIX + k)).then(function (raw) {
+      return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['decrypt']);
+    });
+  }
+
+  function openSealed(b64) {
+    var bin = atob(b64), buf = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, cryptoKey, buf.slice(12))
+      .then(function (pt) { return new TextDecoder().decode(pt); });
+  }
+
+  function rpc(name, body) {
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      if (res.status === 401 || res.status === 403) { var e = new Error('locked'); e.locked = true; throw e; }
+      if (!res.ok) throw new Error(name + ' ' + res.status);
+      return res.json();
+    });
+  }
+
+  function load() {
+    return rpc('founders_share_list', { p_key: key }).then(function (rows) {
+      return Promise.all(rows.map(function (r) {
+        return openSealed(r.sealed).then(function (url) { r.url = url; return r; });
+      }));
+    }).then(function (rows) { cards = rows; render(); });
+  }
+
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
+
+  function groups() {
+    return {
+      print: cards.filter(function (c) { return c.card_number <= PRINTED_MAX && !c.shared_at && !c.claimed; }),
+      digital: cards.filter(function (c) { return c.card_number > PRINTED_MAX && !c.shared_at && !c.claimed; }),
+      // Sent: every card that has left your hands, paper or digital. Newest first.
+      sent: cards.filter(function (c) { return c.shared_at || c.claimed; }).sort(function (a, b) {
+        return String(b.shared_at || '').localeCompare(String(a.shared_at || '')) || a.card_number - b.card_number;
+      })
+    };
+  }
+
+  function render() {
+    var g = groups();
+    var claimed = cards.filter(function (c) { return c.claimed; }).length;
+    el('summary').textContent = g.sent.length + ' sent · ' + claimed + ' redeemed';
+    el('c-print').textContent = g.print.length;
+    el('c-digital').textContent = g.digital.length;
+    el('c-sent').textContent = g.sent.length;
+    document.querySelectorAll('.tabs button').forEach(function (b) {
+      b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+    });
+
+    var list = el('list');
+    list.textContent = '';
+    var items = g[tab];
+    if (!items.length) {
+      var empty = document.createElement('li');
+      empty.className = 'empty';
+      empty.style.display = 'block';
+      empty.textContent = tab === 'sent' ? 'Nothing sent yet.' : 'All gone. Nice.';
+      list.appendChild(empty);
+      return;
+    }
+    items.forEach(function (c) { list.appendChild(row(c)); });
+  }
+
+  function row(c) {
+    var li = document.createElement('li');
+    var num = document.createElement('div');
+    num.className = 'num';
+    num.textContent = '#' + c.card_number;
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+    li.appendChild(num);
+    li.appendChild(meta);
+
+    var printed = c.card_number <= PRINTED_MAX;
+    if (tab === 'digital') {
+      meta.textContent = 'Not sent yet';
+      li.appendChild(button('Share', 'btn', function () { openSheet(c, 'share'); }));
+      return li;
+    }
+    if (tab === 'print') {
+      meta.textContent = 'Paper card';
+      li.appendChild(button('Given to…', 'btn', function () { openSheet(c, 'given'); }));
+      return li;
+    }
+
+    var who = c.shared_to ? c.shared_to : (c.shared_at ? 'Someone' : '');
+    if (who) { var b = document.createElement('b'); b.textContent = who; meta.appendChild(b); }
+    var line = document.createElement('div');
+    line.appendChild(pill(c.claimed));
+    line.appendChild(document.createTextNode(' ' + (printed ? 'Paper' : 'Digital') + (c.shared_at ? ' · ' + (printed ? 'given ' : 'sent ') + fmtDate(c.shared_at) : '')));
+    meta.appendChild(line);
+
+    if (!c.claimed) {
+      li.appendChild(button('Undo', 'btn ghost', function () { mark(c, false); }));
+    }
+    return li;
+  }
+
+  function pill(claimed) {
+    var p = document.createElement('span');
+    p.className = 'pill ' + (claimed ? 'claimed' : 'waiting');
+    p.textContent = claimed ? 'Redeemed' : 'Not redeemed yet';
+    return p;
+  }
+
+  function button(label, cls, fn) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls;
+    b.textContent = label;
+    b.onclick = fn;
+    return b;
+  }
+
+  // The name sheet. 'share' opens the share sheet after; 'given' just records it.
+  var sheetCard = null, sheetMode = null;
+  function openSheet(c, mode) {
+    sheetCard = c; sheetMode = mode;
+    el('sheet-title').textContent = 'Founders Card #' + c.card_number;
+    el('sheet-hint').textContent = mode === 'share'
+      ? "Who's this one for? Just for your list, they won't see it."
+      : 'Who did you give this printed card to?';
+    el('sheet-go').textContent = mode === 'share' ? 'Share' : 'Save';
+    el('sheet-name').value = c.shared_to || '';
+    el('sheet-img').hidden = true;
+    el('sheet-img').removeAttribute('src');
+    if (mode === 'share') cardPicture(c).then(function (file) {
+      if (sheetCard !== c || !file) return;
+      el('sheet-img').src = URL.createObjectURL(file);
+      el('sheet-img').hidden = false;
+    });
+    el('sheet').hidden = false;
+    setTimeout(function () { el('sheet-name').focus(); }, 50);
+  }
+  function closeSheet() { el('sheet').hidden = true; sheetCard = null; }
+
+  el('sheet-cancel').onclick = closeSheet;
+  el('sheet').addEventListener('click', function (e) { if (e.target === el('sheet')) closeSheet(); });
+  el('sheet-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var c = sheetCard, mode = sheetMode, name = el('sheet-name').value.trim();
+    closeSheet();
+    if (!c) return;
+    if (mode === 'given') { mark(c, true, name); return; }
+    share(c, name);
+  });
+
+  // The card's own picture (Theo, the QR, "Founders Card #N"), sealed like its
+  // link. Fetched when the sheet opens so it is ready by the tap: Safari only
+  // allows the share sheet straight off a tap, with nothing awaited between.
+  var pictures = {};
+  function cardPicture(c) {
+    if (!pictures[c.card_number]) {
+      pictures[c.card_number] = fetch('cards/' + c.card_number + '.bin')
+        .then(function (res) { if (!res.ok) throw new Error('no picture'); return res.arrayBuffer(); })
+        .then(function (ab) {
+          var buf = new Uint8Array(ab);
+          return crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, cryptoKey, buf.slice(12));
+        })
+        .then(function (jpg) {
+          var file = new File([jpg], 'SheepTalk Founders Card ' + c.card_number + '.jpg', { type: 'image/jpeg' });
+          pictures[c.card_number].file = file;
+          return file;
+        })
+        .catch(function () { return null; }); // no picture: the link still goes alone
+    }
+    return pictures[c.card_number];
+  }
+
+  function share(c, name) {
+    if (navigator.share) {
+      var p = pictures[c.card_number], file = p && p.file;
+      var data = { url: c.url }; // no message: Mitch writes his own (2026-12-14)
+      // With a picture, the link rides as the text: some apps drop the url
+      // field when files are attached.
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        data = { files: [file], text: c.url };
+      }
+      navigator.share(data).then(function () {
+        mark(c, true, name);
+      }, function (err) {
+        if (err && err.name === 'AbortError') return; // closed the share sheet: not sent
+        copyThenMark(c, name);
+      });
+    } else {
+      copyThenMark(c, name);
+    }
+  }
+
+  // No share sheet (a laptop): copy the message and link, then count it as sent.
+  function copyThenMark(c, name) {
+    var msg = c.url;
+    var done = function () { toast('Copied. Paste it into a message.'); mark(c, true, name); };
+    if (navigator.clipboard) navigator.clipboard.writeText(msg).then(done, function () { prompt('Copy this:', msg); mark(c, true, name); });
+    else { prompt('Copy this:', msg); mark(c, true, name); }
+  }
+
+  function mark(c, shared, name) {
+    return rpc('founders_share_mark', { p_key: key, p_card: c.card_number, p_shared: shared, p_to: name || null })
+      .then(function (r) {
+        c.shared_at = r.shared_at; c.shared_to = r.shared_to;
+        render();
+        if (shared && tab !== 'sent') toast('#' + c.card_number + ' moved to Sent');
+      }, function () { toast("Didn't save. Try again."); });
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = el('toast');
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 2200);
+  }
+
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.onclick = function () { tab = b.dataset.tab; render(); };
+  });
+
+  // Claims can happen while the page sits open: refresh when it comes back.
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && cryptoKey) load().catch(function () {});
+  });
+
+  key = readKey();
+  if (!key) { el('summary').textContent = ''; el('locked').hidden = false; return; }
+  deriveKey(key).then(function (k) { cryptoKey = k; return load(); }).then(function () {
+    el('app').hidden = false;
+  }, function (e) {
+    el('summary').textContent = '';
+    if (e && e.locked) {
+      try { localStorage.removeItem(STORE); } catch (x) {}
+      el('locked').hidden = false;
+    } else {
+      el('failed').hidden = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
