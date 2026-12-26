@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your Founders Cards</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- The preview bubble this link gets when Mitch texts it to a referrer.
+     The key rides the #fragment, so a preview fetcher sees only the bare
+     page and these tags; nothing private is reachable without the key. -->
+<meta property="og:site_name" content="SheepTalk">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Founders Cards to Share">
+<meta property="og:description" content="A few SheepTalk Founders Cards to hand out. First year free, one use each.">
+<meta property="og:image" content="https://playsheeptalk.com/images/web/og-founders.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The SheepTalk wordmark over watercolor hills.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F9F1E6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Founders">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐑</text></svg>">
+<!--
+  A PARTNER's page for handing out the Founders Cards Mitch assigned to them
+  (2026-12-23). They open it once from the link Mitch sent
+  (/founders-share/partner/#k=<their key>); the key is remembered on the
+  device and wiped from the address bar. The page shows ONLY their cards:
+  tap one to share its link, it flips to Sent, and once a couple claims it
+  their first names appear.
+
+  Same sealed-vault model as Mitch's own page (../index.html): each card's
+  link sits in the database AES-256-GCM sealed under THIS partner's key, and
+  the key is checked server-side by hash. A partner key opens only the two
+  partner RPCs (founders_partner_list / founders_partner_mark), and only for
+  this partner's cards. See
+  supabase/migrations/20261223090000_founders_partner_links.sql.
+-->
+<style>
+  :root {
+    --brown: #3F1702; --cream: #FAF5EC; --sky: #F9F1E6; --muted: #7A6A5A;
+    --line: #E8DCCB; --green: #2F7D4F; --card: #FFFFFF;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--sky); color: var(--brown); }
+  body {
+    font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+    padding: max(20px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom));
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 520px; margin: 0 auto; }
+  h1 { font-size: 28px; font-weight: 800; margin: 8px 0 4px; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .head .brand { width: 104px; height: auto; flex: none; }
+  .sub { color: var(--muted); margin: 0 0 18px; font-size: 15px; line-height: 1.4; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li {
+    background: var(--card); border-radius: 16px; padding: 14px 14px 14px 16px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 2px rgba(63,23,2,.06);
+  }
+  .num { font-weight: 800; font-size: 18px; min-width: 54px; }
+  .meta { flex: 1; min-width: 0; font-size: 14px; color: var(--muted); line-height: 1.3; }
+  .meta b { color: var(--brown); font-weight: 700; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+  .pill.claimed { background: #DDF0E3; color: var(--green); }
+  .pill.waiting { background: #F3EADC; color: var(--muted); }
+  .btn {
+    border: 0; font: inherit; font-weight: 800; font-size: 15px; border-radius: 12px; padding: 10px 16px;
+    background: var(--brown); color: #fff; box-shadow: 0 3px 0 #2A0F01; position: relative; top: 0;
+  }
+  .btn:active { top: 3px; box-shadow: 0 0 0 #2A0F01; }
+  .btn.ghost { background: transparent; color: var(--muted); box-shadow: none; font-weight: 700; padding: 8px 6px; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; display: block; }
+  .blurb {
+    background: var(--card); border-radius: 16px; padding: 16px; margin-top: 18px;
+    box-shadow: 0 1px 2px rgba(63,23,2,.06);
+  }
+  .blurb-label {
+    font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 6px;
+  }
+  .blurb-text { margin: 0; font-size: 15px; line-height: 1.5; }
+  .blurb-text + .blurb-text { margin-top: 10px; }
+  .blurb-note { margin: 10px 0 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .notice { background: var(--card); border-radius: 16px; padding: 22px; text-align: center; line-height: 1.45; }
+  .toast {
+    position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    background: var(--brown); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 700; font-size: 14px; z-index: 20;
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <div>
+      <h1 id="headline">Your Founders Cards</h1>
+      <p class="sub" id="summary">Loading…</p>
+    </div>
+    <img class="brand" src="/images/web/logo.webp" alt="SheepTalk">
+  </div>
+
+  <div id="locked" class="notice" hidden>This page is private. Open it from the link you were sent.</div>
+  <div id="failed" class="notice" hidden>Couldn't load your cards. Check your connection and pull to refresh.</div>
+
+  <div id="app" hidden>
+    <!-- The line under the greeting (Mitch's wording, 2026-12-24). -->
+    <p class="sub">The card makes their first year free. One card covers both of them: one partner claims it and the other joins free.</p>
+    <ul id="list"></ul>
+    <!-- The talk track (Mitch, 2026-12-24): not a copy of the texted message,
+         but how to DESCRIBE the app when a card is handed over in person and
+         the friend asks what it is. -->
+    <div class="blurb">
+      <p class="blurb-label">What is SheepTalk?</p>
+      <p class="blurb-text">It's a game app for couples. They each get it on their phone, and it gives them quick games to play together: some silly, some that get surprisingly deep. Every game starts a real conversation, the kind about dreams, fears, and childhood instead of schedules and groceries. A few minutes a day, whether they've been together three months or thirty years.</p>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  var SUPABASE_URL = 'https://jkcaismbcdrbrpzjejzb.supabase.co';
+  var SUPABASE_ANON_KEY = 'sb_publishable_b4KtbTcd8JAcAf94Fb_uIA_d4JJTUR7';
+  var KDF_PREFIX = 'sheeptalk-founders-vault-v1:'; // must match scripts/founders/sealVault.js
+  var STORE = 'sheeptalk-founders-partner-key';    // NOT the master page's name
+
+  // The suggested text (Mitch, 2026-12-24): it autofills into the share
+  // sheet ahead of the card link, and shows below the cards so the partner
+  // knows what their friend will get. Shown and sent from this one constant.
+  var BLURB = 'I saved a SheepTalk Founders Card for you two! ' +
+    'It’s a game app for couples, and it makes your first year free. Tap to claim it:';
+
+  var cards = [];
+  var key = null;
+  var cryptoKey = null;
+
+  function el(id) { return document.getElementById(id); }
+
+  // The key arrives once in #k=..., then lives on this device only.
+  function readKey() {
+    var m = /(?:^#|&)k=([A-Za-z0-9_-]{32,})/.exec(location.hash || '');
+    if (m) {
+      try { localStorage.setItem(STORE, m[1]); } catch (e) {}
+      history.replaceState(null, '', location.pathname);
+      return m[1];
+    }
+    try { return localStorage.getItem(STORE); } catch (e) { return null; }
+  }
+
+  function deriveKey(k) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(KDF_PREFIX + k)).then(function (raw) {
+      return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['decrypt']);
+    });
+  }
+
+  function openSealed(b64) {
+    var bin = atob(b64), buf = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, cryptoKey, buf.slice(12))
+      .then(function (pt) { return new TextDecoder().decode(pt); });
+  }
+
+  function rpc(name, body) {
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      if (res.status === 401 || res.status === 403) { var e = new Error('locked'); e.locked = true; throw e; }
+      if (!res.ok) throw new Error(name + ' ' + res.status);
+      return res.json();
+    });
+  }
+
+  function load() {
+    return rpc('founders_partner_list', { p_partner_key: key }).then(function (rows) {
+      return Promise.all(rows.map(function (r) {
+        return openSealed(r.sealed).then(function (url) { r.url = url; return r; });
+      }));
+    }).then(function (rows) {
+      cards = rows;
+      // The greeting Mitch asked for (2026-12-24): the name he typed at
+      // assign time, carried on every row.
+      var who = rows.length && rows[0].partner_name;
+      if (who) document.getElementById('headline').textContent = who + ', here are your Founders Cards';
+      render();
+    });
+  }
+
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
+
+  // Unsent first (lowest number first), then sent, newest send first.
+  function ordered() {
+    var unsent = cards.filter(function (c) { return !c.shared_at && !c.claimed; })
+      .sort(function (a, b) { return a.card_number - b.card_number; });
+    var sent = cards.filter(function (c) { return c.shared_at || c.claimed; })
+      .sort(function (a, b) {
+        return String(b.shared_at || '').localeCompare(String(a.shared_at || '')) || a.card_number - b.card_number;
+      });
+    return unsent.concat(sent);
+  }
+
+  function render() {
+    // No counts line (Mitch, 2026-12-24): the rows say it all. The element
+    // stays for the Loading state only.
+    el('summary').hidden = true;
+
+    var list = el('list');
+    list.textContent = '';
+    var items = ordered();
+    if (!items.length) {
+      var empty = document.createElement('li');
+      empty.className = 'empty';
+      empty.textContent = 'No cards here yet.';
+      list.appendChild(empty);
+      return;
+    }
+    items.forEach(function (c) { list.appendChild(row(c)); });
+  }
+
+  function row(c) {
+    var li = document.createElement('li');
+    var num = document.createElement('div');
+    num.className = 'num';
+    num.textContent = '#' + c.card_number;
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+    li.appendChild(num);
+    li.appendChild(meta);
+
+    if (!c.shared_at && !c.claimed) {
+      meta.textContent = 'Not sent yet';
+      // One tap, no questions (Mitch, 2026-12-23): straight to the share
+      // sheet. Redemptions name themselves when the couple claims in the app.
+      li.appendChild(button('Share', 'btn', function () { share(c); }));
+      return li;
+    }
+
+    // No recipient names on this page (the send asks nothing); a claim names
+    // the couple below instead.
+    if (c.shared_to) { var b = document.createElement('b'); b.textContent = c.shared_to; meta.appendChild(b); }
+    var line = document.createElement('div');
+    line.appendChild(pill(c.claimed));
+    var byWho = c.claimed && c.claimed_by ? 'by ' + c.claimed_by : '';
+    var sentWhen = c.shared_at ? 'sent ' + fmtDate(c.shared_at) : '';
+    line.appendChild(document.createTextNode(' ' + [byWho, sentWhen].filter(Boolean).join(' · ')));
+    meta.appendChild(line);
+
+    if (!c.claimed) {
+      li.appendChild(button('Undo', 'btn ghost', function () { mark(c, false); }));
+    }
+    return li;
+  }
+
+  function pill(claimed) {
+    var p = document.createElement('span');
+    p.className = 'pill ' + (claimed ? 'claimed' : 'waiting');
+    p.textContent = claimed ? 'Redeemed' : 'Not redeemed yet';
+    return p;
+  }
+
+  function button(label, cls, fn) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls;
+    b.textContent = label;
+    b.onclick = fn;
+    return b;
+  }
+
+  function share(c) {
+    if (navigator.share) {
+      navigator.share({ text: BLURB, url: c.url }).then(function () {
+        mark(c, true);
+      }, function (err) {
+        if (err && err.name === 'AbortError') return; // closed the share sheet: not sent
+        copyThenMark(c);
+      });
+    } else {
+      copyThenMark(c);
+    }
+  }
+
+  // No share sheet (a laptop): copy the message and link, then count it as sent.
+  function copyThenMark(c) {
+    var msg = BLURB + '\n' + c.url;
+    var done = function () { toast('Copied. Paste it into a message.'); mark(c, true); };
+    if (navigator.clipboard) navigator.clipboard.writeText(msg).then(done, function () { prompt('Copy this:', msg); mark(c, true); });
+    else { prompt('Copy this:', msg); mark(c, true); }
+  }
+
+  function mark(c, shared) {
+    return rpc('founders_partner_mark', { p_partner_key: key, p_card: c.card_number, p_shared: shared, p_to: null })
+      .then(function (r) {
+        c.shared_at = r.shared_at; c.shared_to = r.shared_to;
+        render();
+        if (shared) toast('#' + c.card_number + ' marked sent');
+      }, function () { toast("Didn't save. Try again."); });
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = el('toast');
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 2200);
+  }
+
+  // Claims can happen while the page sits open: refresh when it comes back.
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && cryptoKey) load().catch(function () {});
+  });
+
+  key = readKey();
+  if (!key) { el('summary').textContent = ''; el('locked').hidden = false; return; }
+  deriveKey(key).then(function (k) { cryptoKey = k; return load(); }).then(function () {
+    el('app').hidden = false;
+  }, function (e) {
+    el('summary').textContent = '';
+    if (e && e.locked) {
+      try { localStorage.removeItem(STORE); } catch (x) {}
+      el('locked').hidden = false;
+    } else {
+      el('failed').hidden = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
