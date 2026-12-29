@@ -1,3 +1,7 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <title>SheepTalk — Play Your Way Closer</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="SheepTalk is a couples app built around twelve short games. Five minutes, a real conversation, and a reason to keep showing up for each other.">
@@ -634,71 +638,257 @@
     .five-inner { gap: 64px; }
     .shelf { --s: 0.72; }
   }
+  /* ========== NEW HOME PAGE, DEC 29 ========== */
+  /* ---------- the clips: the page's own cream, straight on from the curve under the phone ---------- */
+  .clips-sec { padding: 20px 0 64px; }
+  /* the same curl over the phone at every width; stretched across a wide screen it cut the phone off almost straight */
+  .phone-wave { left: 50%; width: min(100%, 440px); transform: translateX(-50%); }
+  /* on wider screens the soft wave behind it fades out beside the phone instead of ending in a straight edge */
+  @media (min-width: 441px) { .phone-wave { -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); } }
+  /* the new airplane Theo: taller for its width than the old one, so a touch narrower at the same height */
+  .plane-row .plane { width: 40.5%; margin-right: 10px; }
+  @media (min-width: 820px) { .plane-row .plane { width: 24%; margin-right: 0; } }
+  .hero.bare h1 { text-align: center; }
+  .hero.bare .badge-row { margin-top: 10px; }
+  .hero.bare .phone-crop { margin-top: 28px; }
+  .hero.logo-top { padding-top: 48px; }
+  .hero.logo-top h1 img { width: min(72vw, 297px); margin: 0 auto; } /* 10% smaller */
+  .store img { height: 44.2px; } /* both pairs 8% smaller; 48px and 42px before */
+  @media (max-width: 374px) { .store img { height: 40px; } } /* Apple's smallest size for its badge */
+  .hero.logo-top .badge-row { margin-top: 24px; }
+  @media (min-width: 820px) { .hero.bare.logo-top { padding-top: max(64px, calc(20vw - 210px)); } .hero.logo-top h1 img { width: 405px; } .hero.logo-top .badge-row { margin-top: 28px; } }
+  @media (min-width: 1500px) { .hero.logo-top h1 img { filter: drop-shadow(0 0 9px #FBF4E6) drop-shadow(0 0 16px #FBF4E6); } }
+  /* the drifting clouds: 1.4 times as long to cross, so about 30% slower, and their band moved up so none crosses the hills or treetops at any width.
+     Number 5, the tallest of the low ones, can't clear them and is out. */
+  .logo-top .sky .sc1 { top: 12px; animation-duration: 22.4s; animation-delay: -4.2s; }
+  .logo-top .sky .sc2 { top: 140px; animation-duration: 18.9s; animation-delay: -12.6s; }
+  .logo-top .sky .sc3 { top: 214px; animation-duration: 15.4s; animation-delay: -8.4s; }
+  .logo-top .sky .sc4 { top: 52px; animation-duration: 12.6s; animation-delay: -2.8s; }
+  .logo-top .sky .sc6 { top: 96px; animation-duration: 8.4s; animation-delay: -2.1s; }
+  .logo-top .sky .sc7 { top: 205px; animation-duration: 7s; animation-delay: -5.3s; }
+  @media (min-width: 820px) {
+    .logo-top .sky .sc1 { top: 14px; } .logo-top .sky .sc2 { top: 96px; } .logo-top .sky .sc3 { top: 88px; }
+    .logo-top .sky .sc4 { top: 44px; } .logo-top .sky .sc6 { top: 60px; width: 120px; } .logo-top .sky .sc7 { top: 78px; }
+  }
+  @media (min-width: 2000px) {
+    .logo-top .sky .sc1 { top: 10px; } .logo-top .sky .sc2 { top: 30px; } .logo-top .sky .sc3 { top: 20px; }
+    .logo-top .sky .sc4 { top: 50px; } .logo-top .sky .sc6 { top: 8px; } .logo-top .sky .sc7 { top: 14px; }
+  }
+  /* the phone and everything on it 10% bigger: 312, 300 and 340px before. On a 320px screen it already fills the width, so it stays. */
+  .hero.logo-top .phone { width: min(343px, calc(100vw - 8px)); }
+  .hero.logo-top .phone-crop { height: 536px; }
+  .hero.logo-top .phone-wave { width: min(100%, 484px); height: 110px; }
+  @media (max-width: 350px) { .hero.logo-top .phone-crop { height: 487px; } }
+  @media (min-width: 820px) { .hero.logo-top .phone { width: 330px; } .hero.logo-top .phone-crop { height: 517px; } }
+  @media (min-width: 1500px) { .hero.logo-top .phone { width: 374px; } .hero.logo-top .phone-crop { height: 572px; } }
+  /* on very wide screens the sun and the far hills come up behind the headline: a soft cream haze keeps it easy to read */
+  @media (min-width: 1500px) { .hero.bare h1 { text-shadow: 0 0 10px #FBF4E6, 0 0 22px #FBF4E6, 0 0 40px #FBF4E6; } }
+  /* without the airplane row the top is shorter, so on wide screens the hills start higher, behind the headline: their treetops keep their sky */
+  @media (min-width: 820px) {
+    .hero-stage.no-plane { --rise: clamp(0px, calc(35vw - 360px), 250px); }
+    .hero.bare { padding-top: max(61px, calc(20vw - 239px)); }
+    .hero.bare .no-plane { --rise: clamp(0px, calc(35vw - 332px), max(200px, calc(20vw - 100px))); }
+    .hero-stage.no-plane .stage-hills { top: calc(0px - var(--rise)); height: calc(100% - var(--hills-gap) + var(--rise)); }
+    .hero-stage.no-plane .stage-fade { top: calc(0px - var(--rise)); }
+  }
+  /* Theo on the phone moves: his part (and the streak flame's) of a real recording of the home screen, over a still from the same recording */
+  .hero-stage .phone img { width: 100%; }
+  .theo-live { position: absolute; left: 5.560%; top: 7.575%; width: 27.569%; height: 21.715%; opacity: 0; pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+  .theo-live.dec24 { left: 6.238%; top: 18.074%; width: 30.776%; height: 14.295%; }
+  .theo-live.plans { left: 6.316%; top: 16.602%; width: 29.474%; height: 14.656%; }
+  .theo-live.on { opacity: 1; }
+  .theo-live video { display: block; width: 100%; height: 100%; object-fit: fill;
+    -webkit-mask-image: linear-gradient(transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(transparent, #000 4%, #000 96%, transparent); }
+  .clips-sec h2 { font-size: clamp(36px, 9.6vw, 53px); text-align: center; }
+  .clips-sec .lede { text-align: center; max-width: 34ch; margin-left: auto; margin-right: auto; }
+  .clips {
+    --w: min(60vw, 236px);
+    list-style: none; display: flex; gap: 16px;
+    margin: 28px -24px 0; padding: 4px calc(min(100vw, 640px) - var(--w) - 24px) 10px 24px;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 24px; scrollbar-width: none;
+  }
+  .clips::-webkit-scrollbar { display: none; }
+  .clips li { flex: 0 0 var(--w); scroll-snap-align: start; }
+  .clips:focus-visible, .clip-arrow:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+  .clip { position: relative; aspect-ratio: 440 / 956; overflow: hidden; background: #F8F3EA; border: 1px solid #E8DCCB; border-radius: 26px; }
+  .clip video, .clip img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .clip img { pointer-events: none; transition: opacity 0.3s; }
+  .clip.on img { opacity: 0; }
+  .clips.live .clip { cursor: pointer; }
+  .clip::after { /* shows only on a clip someone paused */
+    content: ''; position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 0.2s;
+    background: rgba(51,36,26,0.72) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center/34px no-repeat;
+  }
+  .clip.stopped::after { opacity: 1; }
+  .clip-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .clip-nav[hidden] { display: none; }
+  .clip-arrow {
+    flex: none; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+    border: 1px solid #E8DCCB; box-shadow: 0 2px 8px rgba(51,36,26,0.12); transition: opacity 0.2s; -webkit-tap-highlight-color: transparent;
+    background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E0326E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 6l-6 6 6 6'/%3E%3C/svg%3E") center / 24px no-repeat;
+  }
+  .clip-arrow.next { transform: scaleX(-1); }
+  .clip-arrow[aria-disabled="true"] { opacity: 0.35; cursor: default; }
+  .clip-dots { display: flex; gap: 9px; }
+  .clip-dots span { width: 10px; height: 10px; border: 1.5px solid #A08B78; border-radius: 50%; transition: background 0.2s, border-color 0.2s; }
+  .clip-dots .here { background: var(--rose); border-color: var(--rose); }
+  /* ---------- the free week, under both pairs of store buttons ---------- */
+  .free { margin-top: 12px; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: center; }
+  .free span { display: inline-block; } /* on a phone it breaks between the two sentences, never inside one */
+  .hero-stage > .free { position: relative; z-index: 1; width: fit-content; max-width: calc(100% - 32px); margin: 10px auto 0; padding: 5px 16px; font-size: 14px; border-radius: 18px; background: rgba(251, 244, 230, 0.88); } /* cream behind it, so it reads over the hills */
+  .hero-stage > .free + .phone-crop { margin-top: 12px; }
+
+  /* ---------- Linda, and the line that goes with her ---------- */
+  .quote .said { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .quote-note { margin-top: 16px; font-size: 13px; color: var(--ink-soft); text-align: center; }
+
+  /* ---------- the letter ---------- */
+  .letter-sec { background: var(--cream-deep); padding: 44px 0 56px; }
+  .letter-sec h2 { font-size: clamp(39.7px, 10.58vw, 58.2px); }
+  .letter p { margin-top: 16px; font-size: 17px; line-height: 1.55; text-wrap: pretty; }
+  .letter .sign { margin-top: 22px; font-size: 15px; color: var(--ink-soft); }
+  .pen { display: block; position: relative; width: 143px; margin: 0 0 4px -1px; }
+  .pen img { width: 100%; height: auto; }
+  .pen canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  /* ---------- "Play tonight", after the clips, the games, the reviews and the letter ---------- */
+  .go-row { text-align: center; margin-top: 32px; }
+  .go { /* the menu's own download button, bigger */
+    display: inline-block; background: var(--rose); color: #fff; text-decoration: none;
+    font-size: 19px; font-weight: 700; line-height: 1.2; border-radius: 99px; padding: 15px 36px;
+    -webkit-tap-highlight-color: transparent; transition: transform 0.08s ease;
+  }
+  .go:hover { opacity: 0.88; }
+  .go:active { transform: translateY(2px); }
+  .go:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+  .letter .go-row { text-align: left; margin-top: 30px; }
+  /* prints dropped on a table: small, tilted, overlapping, no face covered */
+  .collage { position: relative; width: 100%; max-width: 350px; aspect-ratio: 1 / 0.94; margin: 30px auto 32px; }
+  .collage img {
+    position: absolute; height: auto; aspect-ratio: 4 / 5; object-fit: cover;
+    border: solid #FFFDF9; border-width: 7px 7px 20px; border-radius: 3px; background: #FFFDF9;
+    box-shadow: 0 1px 2px rgba(51, 36, 26, 0.18), 0 10px 22px rgba(51, 36, 26, 0.18);
+  }
+  .collage img:nth-child(1) { left: 1%; top: 9%; width: 58%; transform: rotate(-4deg); }
+  .collage img:nth-child(2) { left: 53%; top: 47%; width: 40%; transform: rotate(-3deg); z-index: 2; }
+  .collage img:nth-child(3) { left: 56%; top: 0; width: 40%; transform: rotate(5deg); z-index: 1; }
+
+  @media (min-width: 820px) {
+    .clips-sec { padding: 28px 0 84px; }
+    .clips { display: grid; grid-template-columns: repeat(auto-fill, 200px); justify-content: center; gap: 24px; max-width: 1096px; margin: 34px auto 0; padding: 0; overflow: visible; }
+    .clips li { min-width: 0; }
+    .clip-nav { display: none; }
+    .clips-sec .lede { max-width: 60ch; }
+    .letter-sec { padding: 56px 0 96px; }
+    .letter-inner { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: center; }
+    .collage { max-width: 440px; margin: 44px auto 0; }
+    .letter p:first-child { margin-top: 0; }
+  }
+  @media (min-width: 1150px) { .clips-sec .wrap { max-width: 1144px; } } /* ten clips, two rows of five */
+  /* ---------- someone who scanned a Founders Card ---------- */
+  .card-bar { position: relative; z-index: 5; background: #C2255C; color: #fff; text-align: center; padding: 14px 20px 15px; font-size: 16px; line-height: 1.35; }
+  .card-bar[hidden] { display: none; }
+  .card-bar b { display: block; font-family: 'Fraunces', 'Iowan Old Style', Georgia, serif; font-weight: 900; font-size: 21px; line-height: 1.2; margin-bottom: 3px; }
+  .card-bar span { display: block; max-width: 36ch; margin: 0 auto; text-wrap: balance; }
+  .card-error { position: relative; z-index: 1; width: fit-content; max-width: calc(100% - 32px); margin: 10px auto 0; padding: 5px 16px; border-radius: 18px; background: #fff; color: #C2255C; font-size: 15px; font-weight: 700; text-align: center; }
+  .card-error[hidden] { display: none; }
+  .hero-stage > .free.card-terms { background: none; padding: 0; max-width: calc(100% - 24px); }
+  @media (min-width: 1500px) { .hero-stage > .free.card-terms { text-shadow: 0 0 8px #FBF4E6, 0 0 16px #FBF4E6; } } /* the far hills reach it there */
+  .badge-row.busy { opacity: 0.6; cursor: progress; }
+  @media (min-width: 820px) { .card-bar span { max-width: none; } }
 </style>
 
-<header>
-  <img class="logo" src="images/web/logo.webp" alt="SheepTalk. More love ahead.">
-  <button class="menu-btn" aria-label="Open menu" aria-expanded="false" onclick="var m=document.getElementById('menu');var open=m.classList.toggle('open');this.setAttribute('aria-expanded',open);">
-    <span></span><span></span><span></span>
-  </button>
-  <nav class="menu" id="menu" onclick="this.classList.remove('open');document.querySelector('.menu-btn').setAttribute('aria-expanded','false');">
-    <a href="#how">How It Works</a>
-    <a href="#games">Games</a>
-    <a href="#couples">Real Couples</a>
-    <a href="#theo">Meet Theo</a>
-  </nav>
-</header>
+</head>
+<body>
+<!-- Only for someone who came from a Founders Card (/f/<card> sends them here as /#t=<card>&n=<number>). Everyone else never sees it. -->
+<div class="card-bar" id="card-bar" role="status" hidden><b></b><span>Download below and your first year free will be applied.</span></div>
+<script>
+// Runs before the page draws, so the banner is simply there and nothing jumps.
+(function () {
+  var hash = location.hash, t = /(?:^#|&)t=([A-Za-z0-9]{10})(?:&|$)/.exec(hash), n = /(?:^#|&)n=([1-9]\d{0,2})(?:&|$)/.exec(hash);
+  var token = t && t[1].toUpperCase();
+  if (!token || !/^[ABCDEFGHJKMNPQRSTVWXYZ23456789]{10}$/.test(token)) return;
+  var bar = document.getElementById('card-bar');
+  window.foundersCard = { token: token, android: /Android/i.test(navigator.userAgent), number: function (n) {
+    bar.firstChild.textContent = 'Founders Card' + (n >= 1 && n <= 300 ? ' #' + n : '') + ' detected.';
+  } };
+  window.foundersCard.number(n ? Number(n[1]) : 0);
+  // The free year can't start on Android yet (no Google codes are loaded), so the card is kept, not promised.
+  if (window.foundersCard.android) bar.lastChild.textContent = "On Android, your card's free pass is on its way. Hold onto this card.";
+  bar.hidden = false;
+})();
+</script>
 
-<section class="hero">
+<section class="hero bare logo-top">
   <div class="sky" aria-hidden="true">
     <img class="sc sc1" src="images/web/sky-cloud-1.webp" alt="">
     <img class="sc sc2" src="images/web/sky-cloud-2.webp" alt="">
     <img class="sc sc3" src="images/web/sky-cloud-3.webp" alt="">
     <img class="sc sc4" src="images/web/sky-cloud-4.webp" alt="">
-    <img class="sc sc5" src="images/web/sky-cloud-5.webp" alt="">
     <img class="sc sc6" src="images/web/sky-cloud-6.webp" alt="">
     <img class="sc sc7" src="images/web/sky-cloud-7.webp" alt="">
   </div>
   <div class="wrap">
-    <h1>Play Your Way Closer</h1>
-    <p class="lede">For couples that want to have fun going deep</p>
+    <h1><img src="images/web/logo.webp" alt="SheepTalk: Play your way closer" width="1000" height="276"></h1>
   </div>
-  <div class="hero-stage">
+  <div class="hero-stage no-plane">
     <img class="stage-hills" src="images/web/hills.webp" alt="">
     <div class="stage-fade"></div>
     <div class="stage-curve"></div>
-    <div class="plane-row">
-      <img class="script" src="images/web/script-better.webp" alt="Better conversations, brighter days">
-      <span class="plane fly"><span class="blink bob" style="--blink-dur:5.2s"><img src="images/web/biplane.webp" alt="Theo the lamb flying a red biplane, drawing a heart in the sky"><img class="closed" src="images/web/biplane-blink.webp" alt="" aria-hidden="true"></span></span>
-    </div>
     <div class="badge-row stores">
       <a class="store" href="https://apps.apple.com/us/app/sheeptalk-couples-games/id6841739089"><img src="images/web/badge-app-store.svg" alt="Download on the App Store" width="120" height="40"></a>
       <a class="store" href="https://play.google.com/store/apps/details?id=com.playsheepish.app"><img src="images/web/badge-google-play.webp" alt="Get it on Google Play" width="564" height="168"></a>
     </div>
     <div class="phone-crop">
-      <img class="phone" src="images/web/phone-home.webp" alt="The SheepTalk home screen with tonight's question and active threads">
+      <div class="phone"><img src="images/web/phone-home-live2.webp" alt="The SheepTalk home screen, where Theo says 100 conversations and that he doesn't read them, and three games wait for your turn" width="760" height="1542"><span class="theo-live" aria-hidden="true"><video data-src="images/web/phone-live2.mp4" width="322" height="520" muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" tabindex="-1"></video></span></div>
       <svg class="phone-wave" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="waveg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF4E6" stop-opacity="0.82"/><stop offset="0.5" stop-color="#FBF4E6" stop-opacity="1"/></linearGradient></defs><path d="M0,40 C360,88 720,0 1080,30 C1260,46 1380,22 1440,14 L1440,110 L0,110 Z" fill="#F6ECD8" opacity="0.65"/><path d="M0,68 C360,110 720,18 1080,52 C1260,68 1380,42 1440,34 L1440,110 L0,110 Z" fill="url(#waveg)"/></svg>
     </div>
   </div>
 </section>
 
-<section class="loud">
-  <div class="wrap loud-inner">
-    <div>
-      <h2>You love each other. Life just gets loud.</h2>
-      <p class="lede">Work. Kids. Errands. Screens. Somewhere in there, meaningful conversation gets pushed to tomorrow.</p>
+<section class="clips-sec" id="inside">
+  <div class="wrap">
+    <h2>What is <span class="hl">SheepTalk</span>?</h2>
+    <p class="lede">SheepTalk turns the conversations that matter into quick games you'll actually want to play.</p>
+    <ul class="clips" tabindex="0" aria-label="Ten short clips of the app, from a first game to months later">
+        <li>
+          <div class="clip"><video src="images/web/moment-games.mp4" poster="images/web/moment-games.webp" width="440" height="956" muted loop playsinline controls preload="none" aria-label="A scroll through the Play screen, past cards for Between the Lines, Plot Twist, Connection Questions, Basketball, State of Us, Tower Stack, the Appreciation Game and Disco Dunk."></video></div>
+        </li>
+        <li>
+          <div class="clip"><video src="images/web/moment-hearts.mp4" poster="images/web/moment-hearts.webp" width="440" height="956" muted loop playsinline controls preload="none" aria-label="Between the Lines. Emma guesses how often Jake checks the fridge multiple times hoping for new food. His answer lands close by, a 90% match, and laughing and heart-eyes emojis float up."></video></div>
+        </li>
+        <li>
+          <div class="clip"><video src="images/web/moment-match.mp4" poster="images/web/moment-match.webp" width="440" height="956" muted loop playsinline controls preload="none" aria-label="Who Knows Who. In your friend group, are you the planner? Emma picks Always the organizer. So did Jake. Confetti falls over the words Perfect Match!"></video></div>
+        </li>
+        <li>
+          <div class="clip"><video src="images/web/moment-laugh.mp4" poster="images/web/moment-laugh.webp" width="440" height="956" muted loop playsinline controls preload="none" aria-label="Plot Twist. A silly story fills in with the words they both picked, like aggressive interpretive dance, yodeled at a pigeon and not in front of the goats, while laughing emojis fly past."></video></div>
+        </li>
+        <li>
+          <div class="clip"><video src="images/web/moment-team.mp4" poster="images/web/moment-team.webp" width="440" height="956" muted loop playsinline controls preload="none" aria-label="State of Us. We're a good team when life gets hectic. Two cards turn over: Jake says 4, usually, and Emma says 3, often. Then Theo the lamb rolls in on a skate: Where you meet, and where to talk."></video></div>
+        </li>
+        <li>
+          <div class="clip"><video src="images/web/moment-note.mp4" poster="images/web/moment-note.webp" width="440" height="956" muted loop playsinline controls preload="none" aria-label="The Appreciation Game. A locked note opens. Last Sunday at the farmers market you put your phone in your pocket the second I started telling you about my sister. You asked three follow up questions. Nobody does that. You make me feel like the only person in the room. Hearts float up around it."></video></div>
+        </li>
+        <li>
+          <div class="clip"><video src="images/web/moment-message.mp4" poster="images/web/moment-message.webp" width="440" height="956" muted loop playsinline controls preload="none" aria-label="A chat after a game. Okay WAIT. You kick ice cubes under the fridge?? In my defense, the fridge eats them. It's a system. That is NOT a system Jake, that's how we get ants."></video></div>
+        </li>
+        <li>
+          <div class="clip"><video src="images/web/moment-streak.mp4" poster="images/web/moment-streak.webp" width="440" height="956" muted loop playsinline controls preload="none" aria-label="A gray flame with the number 2 lights up orange and turns into a 3 day streak."></video></div>
+        </li>
+        <li>
+          <div class="clip"><video src="images/web/moment-badges.mp4" poster="images/web/moment-badges.webp" width="440" height="956" muted loop playsinline controls preload="none" aria-label="A scroll through the Us page, past levels, a November badge, and achievements called Back On Track, Steadfast and Six Months Together, to the keepsakes a couple has saved."></video></div>
+        </li>
+        <li>
+          <div class="clip"><video src="images/web/moment-letter.mp4" poster="images/web/moment-letter.webp" width="440" height="956" muted loop playsinline controls preload="none" aria-label="A pink envelope spins in, already open. The card says, You're way out of my league. Please don't notice."></video></div>
+        </li>
+      </ul>
+    <div class="clip-nav" hidden>
+      <button class="clip-arrow" type="button" aria-label="Previous clip"></button>
+      <div class="clip-dots" aria-hidden="true"></div>
+      <button class="clip-arrow next" type="button" aria-label="Next clip"></button>
     </div>
-    <img class="loud-doodles" src="images/web/doodles.webp" alt="Three sketches: a mug with &ldquo;What did we used to talk about?&rdquo;, a pram with &ldquo;We should do something tonight&rdquo;, and a phone with &ldquo;How was your day? …again?&rdquo;">
-
-    <div class="loud-clouds" aria-hidden="true">
-      <img class="lc lc-l" src="images/web/cloud-cream.webp" alt="">
-      <img class="lc lc-r" src="images/web/cloud-cream.webp" alt="">
-    </div>
-    <div class="loud-theo">
-      <img class="script" src="images/web/script-small.webp" alt="Small moments, big impact">
-      <img class="loud-heart" src="images/web/heart.webp" alt="">
-      <span class="blink theo" style="--blink-dur:4.9s;--blink-delay:0.7s"><img src="images/web/theo-rest.webp" alt="Theo the lamb lying down and smiling"><img class="closed" src="images/web/theo-rest-blink.webp" alt="" aria-hidden="true"></span>
-    </div>
+    <div class="go-row"><a class="go" href="#download">Play tonight</a></div>
   </div>
 </section>
 
@@ -1135,6 +1325,7 @@
 </span>
 </div></div></div></div>
   </div>
+  <div class="go-row"><a class="go" href="#download">Play tonight</a></div>
 </section>
 
 <div class="pcgr-merge" aria-hidden="true">
@@ -1176,7 +1367,7 @@
       <div class="quote">
         <span class="avatar" style="background:#4C7A5C;">C</span>
         <div>
-          <blockquote>&ldquo;My husband cried the first time we played the appreciation game. When your love bank isn&rsquo;t full it&rsquo;s hard to appreciate your partner. The prompts in this game really help get your brain thinking and get your heart involved.&rdquo;</blockquote>
+          <blockquote>&ldquo;There are so many fun and connecting opportunities in this app. It&rsquo;s so nice to be able to connect throughout the day even when we aren&rsquo;t with each other. My husband cried the first time we played the appreciation game. We have found that when our love bank isn&rsquo;t full it&rsquo;s harder to intentionally appreciate each other. The prompts in this game really help get your brain thinking and heart involved.&rdquo;</blockquote>
           <div class="who">Caitlin</div>
           <div class="meta">Married 4 years</div>
         </div>
@@ -1189,6 +1380,38 @@
           <div class="meta">Married 4 years</div>
         </div>
       </div>
+      <div class="quote">
+        <span class="avatar" style="background:#A8506B;">L</span>
+        <div>
+          <div class="said">A Fun Way to Connect!</div>
+          <blockquote>&ldquo;SheepTalk has given my husband and me the opportunity to stay connected in spite of our busy schedules. SheepTalk prompts conversations we wouldn’t think to talk about on our own. It’s fun, thought provoking and full of surprises!&rdquo;</blockquote>
+          <div class="who">Linda</div>
+        </div>
+      </div>
+    </div>
+    <p class="quote-note">Includes reviews from friends and family.</p>
+    <div class="go-row"><a class="go" href="#download">Play tonight</a></div>
+  </div>
+</section>
+
+<section class="letter-sec" id="story">
+  <div class="wrap letter-inner">
+    <div>
+      <h2>From <span class="hl">our family</span> to yours</h2>
+      <div class="collage">
+        <img src="images/web/family-all.webp" alt="Mitchell and his wife laughing with their two children in a golden field" width="960" height="1199">
+        <img src="images/web/family-sunset.webp" alt="Mitchell's wife lifting their baby up for a kiss at sunset" width="560" height="700">
+        <img src="images/web/family-lift.webp" alt="Mitchell lifting their laughing older child into the air" width="560" height="700">
+      </div>
+    </div>
+    <div class="letter">
+      <p>Do you remember when talking for hours was easy? These days, my wife and I can't finish a sentence without a little voice yelling "I need a wipe!" from the bathroom.</p>
+      <p>It's not that we don't want to talk, but after work, the house, and keeping tiny humans alive, it takes all the effort in the world not to collapse on the couch and scroll.</p>
+      <p>For us, it's balancing two little kids, our walk with the Lord, our careers, and our marriage. For others, it might be night shifts, long distance, or a house that's suddenly gone quiet. Life gets loud, and the conversations that matter are often the first to go.</p>
+      <p>Seven years of marriage has taught me this: staying connected is a discipline of many small moments. Sharing moments of appreciation and laughter, and reaching for each other instead of our phones. SheepTalk makes space for those moments, a few minutes a day, until connecting becomes a habit that feels like a game. Because it is!</p>
+      <p>So tonight, before the scrolling starts, play one game together. An hour later, you might look up and find you're still talking.</p>
+      <p class="sign"><span class="pen"><img src="images/web/mitchell-signature-first-name.svg" alt="Mitchell's signature" width="730" height="302"></span>Founder of SheepTalk</p>
+      <div class="go-row"><a class="go" href="#download">Play tonight</a></div>
     </div>
   </div>
 </section>
@@ -1261,6 +1484,11 @@
   <div class="wrap">
     <span class="blink theo" style="--blink-dur:5.6s;--blink-delay:2.4s"><img src="images/web/theo-heart.webp" alt="Theo the lamb holding a heart in a field of flowers"><img class="closed" src="images/web/theo-heart-blink.webp" alt="" aria-hidden="true"></span>
     <h2>More love ahead.</h2>
+    <div class="badge-row stores">
+      <a class="store" href="https://apps.apple.com/us/app/sheeptalk-couples-games/id6841739089"><img src="images/web/badge-app-store.svg" alt="Download on the App Store" width="120" height="40"></a>
+      <a class="store" href="https://play.google.com/store/apps/details?id=com.playsheepish.app"><img src="images/web/badge-google-play.webp" alt="Get it on Google Play" width="564" height="168"></a>
+    </div>
+    <p class="free"><span>First week free.</span> <span>One membership covers you both.</span></p>
   </div>
 </section>
 
@@ -1276,3 +1504,288 @@
   <div>2108 N St, Ste N, Sacramento, CA 95816</div>
   <div><a href="mailto:support@playsheeptalk.com">support@playsheeptalk.com</a></div>
 </footer>
+
+<script>
+// The clips are silent and play only while on screen. Anyone who asked for less motion,
+// and any browser that refuses to start them, keeps the still and its play button.
+(function () {
+  var list = document.querySelector('.clips'), nav = document.querySelector('.clip-nav');
+  var clips = [].slice.call(list.querySelectorAll('video')), arrows = [].slice.call(nav.querySelectorAll('.clip-arrow'));
+  var dots = nav.querySelector('.clip-dots'), at = 0, aim = null, rest;
+  var still = !window.IntersectionObserver || !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var spot = function (i) { return list.children[i].offsetLeft - list.children[0].offsetLeft; };
+  var mark = function () {
+    [].forEach.call(dots.children, function (d, i) { d.className = i === at ? 'here' : ''; });
+    arrows.forEach(function (a, i) { a.setAttribute('aria-disabled', String(at === (i ? clips.length - 1 : 0))); });
+  };
+  clips.forEach(function () { dots.appendChild(document.createElement('span')); });
+  arrows.forEach(function (a, i) {
+    a.addEventListener('click', function () { // two quick taps move two clips
+      aim = Math.max(0, Math.min(clips.length - 1, (aim === null ? at : aim) + (i ? 1 : -1)));
+      list.scrollTo({ left: spot(aim), behavior: still ? 'auto' : 'smooth' });
+    });
+  });
+  nav.hidden = false;
+  list.addEventListener('scroll', function () {
+    var x = list.scrollLeft;
+    at = 0;
+    clips.forEach(function (v, i) { if (Math.abs(spot(i) - x) < Math.abs(spot(at) - x)) at = i; });
+    mark();
+    clearTimeout(rest);
+    rest = setTimeout(function () { aim = null; }, 150);
+  });
+  mark();
+  if (still) return;
+
+  var stopped = [], seen = [];
+  var warm = function (from, n) {
+    clips.slice(from, from + n).forEach(function (v) { if (v.preload !== 'auto') v.preload = 'auto'; });
+  };
+  var run = function (v) {
+    if (stopped.indexOf(v) >= 0 || seen.indexOf(v) < 0) { v.pause(); return; }
+    var p = v.play();
+    if (p) p.then(function () { v.controls = false; }, function (e) {
+      if (e.name !== 'NotAllowedError') return; // cut short while loading: canplay below starts it again
+      v.controls = true; v.parentNode.classList.add('on');
+    });
+  };
+  var watch = new IntersectionObserver(function (found) {
+    found.forEach(function (x) {
+      seen = seen.filter(function (v) { return v !== x.target; });
+      if (x.isIntersecting) { seen.push(x.target); warm(clips.indexOf(x.target), 3); }
+      run(x.target);
+    });
+  }, { threshold: 0.6 });
+  clips.forEach(function (v) {
+    v.controls = false; v.muted = true;
+    var pic = document.createElement('img'); // the still lies on top until the clip has really drawn a frame
+    pic.src = v.poster; pic.alt = '';
+    v.parentNode.appendChild(pic);
+    var drawn = function () { v.parentNode.classList.add('on'); };
+    var frame = function () { if (v.paused) v.requestVideoFrameCallback(frame); else drawn(); };
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(frame);
+    // Both, on purpose: a frame callback asked for before the clip has loaded may never come, and the still
+    // would then hide a clip that is playing. Moving time means frames are being drawn.
+    v.addEventListener('timeupdate', function () { if (!v.paused && v.currentTime > 0.1) drawn(); });
+    v.addEventListener('canplay', function () { if (v.paused) run(v); });
+    watch.observe(v);
+  });
+  warm(0, 2); // the first two load with the page, so they're ready when someone scrolls to them
+  // Coming back to the page, or the first touch on a phone that held the clips back, starts the ones on screen.
+  var woke = [];
+  var again = function () { woke = seen.filter(function (v) { return v.paused && stopped.indexOf(v) < 0; }); woke.forEach(run); };
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) again(); });
+  window.addEventListener('pageshow', again);
+  document.addEventListener('touchend', again, { passive: true });
+  // A tap pauses one clip and plays it again. The space bar, with the list in focus, does it for all of them.
+  var stop = function (v, on) {
+    stopped = stopped.filter(function (x) { return x !== v; });
+    if (on) stopped.push(v);
+    v.parentNode.classList.toggle('stopped', on);
+    run(v);
+  };
+  clips.forEach(function (v) {
+    v.parentNode.addEventListener('click', function () {
+      var started = woke.indexOf(v) >= 0; // this same tap has just started a held-back clip, so it mustn't pause it too
+      woke = [];
+      if (!started) stop(v, stopped.indexOf(v) < 0);
+    });
+  });
+  list.classList.add('live');
+  list.setAttribute('aria-label', list.getAttribute('aria-label') + '. Moving. Press space to pause or play.');
+  list.addEventListener('keydown', function (e) {
+    if (e.target !== list || (e.key !== ' ' && e.key !== 'Enter')) return;
+    e.preventDefault();
+    var on = stopped.length < clips.length;
+    clips.forEach(function (v) { stop(v, on); });
+  });
+})();
+</script>
+<script>
+// "Play tonight" opens the visitor's own store. On a computer, or without this script, it goes down to both store buttons.
+(function () {
+  var ua = navigator.userAgent || '', stores = document.querySelectorAll('#download .store');
+  var i = /Android/i.test(ua) ? 1 : /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 0 : -1;
+  if (i < 0 || !stores[i]) return;
+  [].forEach.call(document.querySelectorAll('.go'), function (a) { a.href = stores[i].href; });
+})();
+</script>
+<script>
+// His signature writes itself once, when someone scrolls to it. The finished picture is the img in the page: this draws
+// the pen's path on a canvas over it, shows only the ink under the path so far, and then hands back to the img.
+// With Reduce Motion on, or without this script, the img is all there is.
+(function () {
+  var box = document.querySelector('.pen'), img = box.querySelector('img'), pad = document.createElement('canvas');
+  var g = pad.getContext && pad.getContext('2d');
+  if (!g || !window.IntersectionObserver || !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Six strokes in the order he writes them: the M with its long tail, the "i", its dot, the "t", "chel", the last l. Each point is x,y,half the pen's width.
+  var strokes = '60,130,7 67,124,7 74,119,7 81,113,7 89,108,8 96,103,8 104,98,8 111,94,9 119,89,10 127,85,11 135,81,11 141,75,13 142,79,13 138,88,13 135,96,12 130,104,11 125,111,11 119,118,11 113,124,11 106,130,11 99,136,12 102,135,12 109,129,13 117,124,13 124,119,13 132,115,12 140,110,11 148,106,11 157,103,12 165,100,13 173,95,13 180,90,13 188,85,12 195,82,11 190,89,9 184,96,6 178,102,6 171,108,8 164,114,9 157,119,10 150,125,11 143,131,12 146,129,13 153,124,13 160,118,14 167,112,15 174,107,15 181,101,15 189,97,15 197,93,15 206,90,14 214,87,12 222,83,10 229,77,9 236,72,9 244,68,9 252,63,9 260,59,9 268,54,9 276,50,9 284,46,9 292,42,9 300,38,9 308,35,9 317,31,10 325,28,10 333,25,10 342,22,9 351,20,9 360,18,9 368,16,10 377,13,11 382,13,12 375,19,12 369,26,12 363,33,11 357,39,10 349,44,10 342,49,10 335,55,9 327,60,9 320,65,9 313,70,9 305,75,9 298,80,9 290,86,9 283,91,9 275,96,9 268,101,10 261,106,10 253,111,10 246,116,10 238,121,10 231,126,10 223,131,10 216,136,10 208,141,10 201,146,10 193,151,9 186,157,9 179,162,9 171,167,9 164,172,10 156,177,10 149,182,10 141,187,10 134,192,11 126,197,11 119,202,11 111,207,11 104,212,11 97,218,11 90,223,11 83,229,11 76,234,11 69,240,11 62,246,10 55,252,10 48,258,10 41,263,10 34,269,10 27,275,10 21,281,10 14,288,9 8,294,9|217,173,10 224,168,10 232,162,10 239,157,11 246,151,12 253,145,13 260,138,13 267,133,13 276,135,13 283,140,14 285,148,14 280,155,12 273,162,8 265,167,7 260,170,6|299,107,11 304,105,11|260,170,6 267,164,6 274,159,6 280,152,8 286,145,13 293,139,14 301,135,14 309,131,13 316,126,13 323,120,14 330,113,14 335,107,13 341,100,12 348,93,12 352,89,12|353,131,10 346,136,10 339,142,9 332,148,9 325,153,9 318,160,10 313,167,11 310,173,12 319,172,12 328,171,11 336,168,10 345,165,10 353,162,11 362,160,12 370,156,12 378,151,12 385,145,13 392,140,13 398,134,14 401,125,11 405,117,9 411,111,8 418,104,8 423,97,8 429,90,9 433,82,10 435,81,11 430,89,10 426,97,10 420,104,8 414,110,8 408,117,9 402,124,12 400,132,14 409,132,14 418,130,13 427,128,12 435,125,13 443,121,12 451,117,12 452,124,12 448,132,11 443,139,11 436,145,11 428,150,11 422,156,11 415,162,10 408,168,9 404,172,10 411,166,10 418,160,10 424,154,12 432,148,14 440,144,14 448,145,13 457,145,13 465,141,13 472,135,11 479,130,10 486,124,9 493,119,8 501,113,8 508,108,10 507,109,10 500,115,10 493,120,10 485,126,9 478,131,9 470,136,10 463,141,12 457,148,13 455,156,14 457,165,13 465,169,12 473,168,10 482,164,9 489,159,9 497,155,9 505,151,11 514,149,12 522,145,12 530,140,12 537,135,11 544,130,11 552,124,11 559,119,12 566,113,12 573,108,11 579,101,8 584,94,8 589,87,8 595,80,8 602,73,7 608,67,7 614,60,8 614,62,8 608,69,8 602,75,8 596,82,7 590,89,8 583,95,9 577,102,9 571,108,10 564,114,11 558,120,11 550,126,11 543,131,10 536,137,10 529,142,7 521,147,6 515,153,9 512,162,10 508,170,10 505,174,10 509,167,11 514,159,12 520,152,12 526,146,12 533,140,12 540,134,11 547,128,10 554,123,9 561,117,11 568,112,13 575,106,13 584,103,13 593,102,12 601,98,10 603,96,9|719,28,9 712,33,9 704,38,10 697,43,11 689,48,12 681,53,12 674,58,13 667,65,13 663,73,13 657,79,11 651,86,10 644,92,10 638,98,10 631,104,9 624,110,9 617,116,9 610,122,9 603,128,9 597,134,9 590,140,9 583,146,10 577,152,10 570,159,10 564,165,10 557,171,10 550,177,9 543,183,9 536,188,8 529,195,8 524,202,8 522,204,8'.split('|').map(function (s) { return s.split(' ').map(function (p) { return p.split(',').map(Number); }); });
+  var LIFT = 50, steps = [], clock = 90; // about 1.8 seconds in all; it was twice that until he asked for faster
+  strokes.forEach(function (s) {
+    var far = [0];
+    for (var i = 1; i < s.length; i++) far.push(far[i - 1] + Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]));
+    var time = 30 + far[s.length - 1] * 0.45;
+    steps.push({ points: s, far: far, from: clock, time: time });
+    clock += time + LIFT;
+  });
+  var done = function () { img.style.opacity = ''; if (pad.parentNode) pad.parentNode.removeChild(pad); };
+  var write = function () {
+    var w = Math.round(box.clientWidth * Math.min(3, Math.max(2, window.devicePixelRatio || 1))), k = w / 730, h = Math.round(302 * k), start = null;
+    var ink = document.createElement('canvas');
+    ink.width = pad.width = w; ink.height = pad.height = h;
+    try { ink.getContext('2d').drawImage(img, 0, 0, w, h); } catch (e) { done(); return; }
+    box.appendChild(pad);
+    g.lineCap = g.lineJoin = 'round';
+    var frame = function (now) {
+      if (start === null) start = now;
+      var t = now - start;
+      if (t >= clock) { done(); return; }
+      g.globalCompositeOperation = 'source-over';
+      g.clearRect(0, 0, w, h);
+      steps.forEach(function (s) {
+        var u = Math.min(1, (t - s.from) / s.time);
+        if (u <= 0) return;
+        var reach = s.far[s.far.length - 1] * (u + Math.sin(2 * Math.PI * u) * -0.08); // a touch slower at each end of a stroke
+        for (var i = 1; i < s.points.length && s.far[i - 1] < reach; i++) {
+          var a = s.points[i - 1], b = s.points[i], part = Math.min(1, (reach - s.far[i - 1]) / (s.far[i] - s.far[i - 1] || 1));
+          g.lineWidth = (a[2] + b[2]) * k;
+          g.beginPath();
+          g.moveTo(a[0] * k, a[1] * k);
+          g.lineTo((a[0] + (b[0] - a[0]) * part) * k, (a[1] + (b[1] - a[1]) * part) * k);
+          g.stroke();
+        }
+      });
+      g.globalCompositeOperation = 'source-in';
+      g.drawImage(ink, 0, 0);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  };
+  var eye = new IntersectionObserver(function (found) {
+    if (!found[found.length - 1].isIntersecting) return;
+    eye.disconnect();
+    if (img.complete && img.naturalWidth) write();
+    else { img.addEventListener('load', write); img.addEventListener('error', done); }
+  }, { threshold: 0.9, rootMargin: '0px 0px -10% 0px' });
+  img.style.opacity = 0;
+  eye.observe(box);
+})();
+</script>
+<script>
+// Theo on the phone looks around. The picture under the clip already shows him standing still, so the clip only appears
+// once it is really moving. Reduce Motion, a data saver, a slow line or a refusal to start all leave the still.
+(function () {
+  var v = document.querySelector('.theo-live video');
+  var line = navigator.connection || {};
+  if (!v || !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches || line.saveData || /2g/.test(line.effectiveType || '')) return;
+  var near = true, landed = !document.querySelector('.plane-row'); // where there's an airplane, it lands first (about a second)
+  if (!landed) setTimeout(function () { landed = true; go(); }, 1400);
+  var go = function () {
+    if (!landed || !near || document.hidden || !v.paused) return;
+    var p = v.play();
+    if (p && p.catch) p.catch(function () {}); // refused (Low Power Mode): the still stays, and the next touch tries again
+  };
+  v.muted = v.defaultMuted = true;
+  v.addEventListener('timeupdate', function () { if (!v.paused && v.currentTime > 0.1) v.parentNode.classList.add('on'); });
+  v.addEventListener('canplay', go);
+  v.src = v.getAttribute('data-src'); v.preload = 'auto';
+  go();
+  document.addEventListener('visibilitychange', go);
+  window.addEventListener('pageshow', go);
+  document.addEventListener('touchend', go, { passive: true });
+  if (window.IntersectionObserver) new IntersectionObserver(function (e) {
+    near = e[e.length - 1].isIntersecting;
+    if (near) go(); else v.pause();
+  }).observe(v);
+})();
+</script>
+<script>
+// For a card visitor every store button claims the card, exactly as the card page did: claim_founders_card answers with
+// the store's own redeem address. Nothing is claimed until a button is tapped.
+(function () {
+  var card = window.foundersCard;
+  if (!card) return;
+  // Public by design: the key only reaches what the database's own rules allow.
+  var SUPABASE_URL = 'https://jkcaismbcdrbrpzjejzb.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_b4KtbTcd8JAcAf94Fb_uIA_d4JJTUR7';
+  var REDEEM = { ios: /^https:\/\/apps\.apple\.com\//, android: /^https:\/\/play\.google\.com\/redeem\?/ };
+  var TAKEN = "This card's pass is already in use on the other store.", SNAGGED = 'Something snagged. Give it another tap.';
+  var rows = [].slice.call(document.querySelectorAll('.badge-row.stores')), busy = false;
+  var go = window.foundersGo || function (url) { location.assign(url); };
+  var rpc = function (name, body) {
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
+      body: JSON.stringify(body)
+    });
+  };
+  var line = function (text, cls, after) {
+    var p = document.createElement('p');
+    p.className = cls; p.textContent = text;
+    after.parentNode.insertBefore(p, after.nextSibling);
+    return p;
+  };
+  var errors = rows.map(function (row) { var p = line('', 'card-error', row); p.setAttribute('role', 'alert'); p.hidden = true; return p; });
+
+  // The words near the buttons: the free year and what follows it, in place of the free week.
+  var week = document.querySelector('#download .free');
+  // On a narrow phone it breaks between the two sentences, never inside one.
+  var terms = function (p) {
+    p.textContent = '';
+    ['Free for a year, then $59.99 a year.', 'Cancel anytime.'].forEach(function (t, i) {
+      if (i) p.appendChild(document.createTextNode(' '));
+      p.appendChild(document.createElement('span')).textContent = t;
+    });
+  };
+  if (card.android) week.textContent = "Your card's free pass is on its way. Hold onto this card.";
+  else {
+    terms(line('', 'free card-terms', errors[0]));
+    terms(week);
+  }
+
+  var claim = function (store, listing, row) {
+    if (busy) return;
+    var set = function (on) { busy = on; rows.forEach(function (r) { r.classList.toggle('busy', on); }); };
+    set(true);
+    errors.forEach(function (p) { p.hidden = true; });
+    var fail = function (text) { set(false); var p = errors[row]; p.textContent = text; p.hidden = false; if (p.scrollIntoView) p.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    var leave = function (url) { set(false); go(url); };
+    rpc('claim_founders_card', { p_token: card.token, p_store: store }).then(function (res) {
+      if (res.status === 404) return { not_open: true };
+      if (!res.ok) throw new Error(res.status);
+      return res.json();
+    }).then(function (r) {
+      if (r && r.not_open) return leave(listing); // no codes for that store yet: the card stays unused
+      if (r && r.taken) return fail(TAKEN);
+      if (!r || !REDEEM[store].test(r.redeem_url || '')) return fail(SNAGGED);
+      leave(r.redeem_url);
+    }).catch(function () { fail(SNAGGED); });
+  };
+  var STORES = ['ios', 'android'];
+  rows.forEach(function (row, r) {
+    [].forEach.call(row.querySelectorAll('.store'), function (a, i) {
+      a.addEventListener('click', function (e) { e.preventDefault(); claim(STORES[i], a.href, r); });
+    });
+  });
+  // "Play tonight" claims for the phone's own store. On a computer it goes down to the buttons, and the card stays in the address.
+  [].forEach.call(document.querySelectorAll('.go'), function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var i = /apps\.apple\.com/.test(a.href) ? 0 : /play\.google\.com/.test(a.href) ? 1 : -1;
+      if (i < 0) document.getElementById('download').scrollIntoView({ behavior: 'smooth' });
+      else claim(STORES[i], a.href, rows.length - 1);
+    });
+  });
+
+  // The database confirms the number. A card it doesn't know goes back to "I don't know this card." A bad connection changes nothing.
+  window.foundersReady = rpc('get_founders_card', { p_token: card.token }).then(function (res) {
+    if (!res.ok) throw new Error(res.status);
+    return res.json();
+  }).then(function (c) {
+    if (!c || typeof c.card_number !== 'number') (window.foundersLost || function () { location.replace('/f/'); })();
+    else card.number(c.card_number);
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
