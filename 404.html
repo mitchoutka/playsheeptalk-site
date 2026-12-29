@@ -2,6 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+// A scanned card (/f/<card>#<number>) or a texted one (/f/#t=<card>&n=<number>) goes to the home page, which shows the
+// card's banner and claims it from its own store buttons. The card rides after the #, so it never reaches a server.
+// /f/ without a readable card, and every other missing page, stay here and show what they always did.
+(function () {
+  var p = /^\/f(?:\/([^/]*))?\/?$/.exec(location.pathname), h = location.hash;
+  if (!p) return;
+  var t = p[1] || (/(?:^#|&)t=([A-Za-z0-9]{10})(?:&|$)/.exec(h) || [])[1] || '', n = /^#([1-9]\d{0,2})$/.exec(h) || /(?:^#|&)n=([1-9]\d{0,2})(?:&|$)/.exec(h);
+  t = t.toUpperCase();
+  if (/^[ABCDEFGHJKMNPQRSTVWXYZ23456789]{10}$/.test(t)) (window.foundersHome || function (u) { location.replace(u); })('/#t=' + t + (n ? '&n=' + n[1] : ''));
+})();
+</script>
 <title>SheepTalk Founders Card</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A SheepTalk Founders Card. Your first year free.">
