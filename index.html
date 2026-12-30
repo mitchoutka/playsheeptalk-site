@@ -713,6 +713,12 @@
   }
   .clips::-webkit-scrollbar { display: none; }
   .clips li { flex: 0 0 var(--w); scroll-snap-align: start; }
+  /* On a phone the row drifts from left to right at one steady pace. Every clip travels the same path, a tenth of
+     a round apart, and goes back to the far end once it is out of sight, so the loop never shows. When a finger or an arrow
+     takes over, "free" holds the same picture as an ordinary row that can be swiped (see the script). */
+  .clips.drift, .clips.free { scroll-snap-type: none; overflow-anchor: none; }
+  .clips.drift li { animation: clipdrift 84s linear infinite; }
+  @keyframes clipdrift { from { transform: translateX(calc((-1.5 - var(--i)) * (100% + 16px))); } to { transform: translateX(calc((8.5 - var(--i)) * (100% + 16px))); } }
   .clips:focus-visible, .clip-arrow:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
   .clip { position: relative; aspect-ratio: 440 / 956; overflow: hidden; background: #F8F3EA; border: 1px solid #E8DCCB; border-radius: 26px; }
   .clip video, .clip img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -1570,34 +1576,106 @@
 <script>
 // The clips are silent and play only while on screen. Anyone who asked for less motion,
 // and any browser that refuses to start them, keeps the still and its play button.
+// On a phone the row drifts on its own, left to right, and never waits for a clip. The next clip comes in from the left,
+// so there the clips stand right to left: the dots, the right arrow and the row all go the same way. A finger or a mouse on it holds it. A swipe or an arrow
+// moves it, and it drifts on from there. Pausing a clip holds the row until that clip plays again.
 (function () {
   var list = document.querySelector('.clips'), nav = document.querySelector('.clip-nav');
+  var items = [].slice.call(list.children), N = items.length;
   var clips = [].slice.call(list.querySelectorAll('video')), arrows = [].slice.call(nav.querySelectorAll('.clip-arrow'));
-  var dots = nav.querySelector('.clip-dots'), at = 0, aim = null, rest;
-  var still = !window.IntersectionObserver || !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var spot = function (i) { return list.children[i].offsetLeft - list.children[0].offsetLeft; };
+  var dots = nav.querySelector('.clip-dots'), at = 0, aim = null;
+  var still = !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var narrow = window.matchMedia ? matchMedia('(max-width: 819px)') : { matches: true };
+  var wrap = function (n) { return ((n % N) + N) % N; };
+  var step = function () { return items[0].offsetWidth + 16; };
   var mark = function () {
     [].forEach.call(dots.children, function (d, i) { d.className = i === at ? 'here' : ''; });
-    arrows.forEach(function (a, i) { a.setAttribute('aria-disabled', String(at === (i ? clips.length - 1 : 0))); });
+    if (still) arrows.forEach(function (a, i) { a.setAttribute('aria-disabled', String(at === (i ? N - 1 : 0))); });
   };
   clips.forEach(function () { dots.appendChild(document.createElement('span')); });
-  arrows.forEach(function (a, i) {
-    a.addEventListener('click', function () { // two quick taps move two clips
-      aim = Math.max(0, Math.min(clips.length - 1, (aim === null ? at : aim) + (i ? 1 : -1)));
-      list.scrollTo({ left: spot(aim), behavior: still ? 'auto' : 'smooth' });
-    });
-  });
   nav.hidden = false;
-  list.addEventListener('scroll', function () {
-    var x = list.scrollLeft;
-    at = 0;
-    clips.forEach(function (v, i) { if (Math.abs(spot(i) - x) < Math.abs(spot(at) - x)) at = i; });
-    mark();
-    clearTimeout(rest);
-    rest = setTimeout(function () { aim = null; }, 150);
-  });
   mark();
-  if (still) return;
+  if (still) { // no drifting: a row to swipe, with an arrow at each end that stops there
+    list.addEventListener('scroll', function () {
+      at = Math.max(0, Math.min(N - 1, Math.round(list.scrollLeft / step())));
+      if (aim === at) aim = null;
+      mark();
+    });
+    arrows.forEach(function (a, i) {
+      a.addEventListener('click', function () {
+        aim = Math.max(0, Math.min(N - 1, (aim === null ? at : aim) + (i ? 1 : -1)));
+        list.scrollTo({ left: aim * step(), behavior: 'auto' });
+      });
+    });
+    return;
+  }
+
+  // Where the row is, in clips: 2.5 is halfway from the third to the fourth. It only ever counts on.
+  var ROUND = 84000, mode = '', from = 0, since = 0, base = 0, resume, hands = false, touched = 0, parked = false;
+  var where = function () {
+    if (mode === 'free') return base - list.scrollLeft / step();
+    if (mode !== 'drift') return from;
+    var moved = list.scrollLeft / step(), guess = from + (Date.now() - since) / ROUND * N; // the clock, put right by what the browser is really drawing
+    var m = /matrix\(([^)]+)\)/.exec(getComputedStyle(items[0]).transform);
+    if (!m) return guess - moved;
+    var real = m[1].split(',')[4] / step();
+    return real + Math.round((guess - real) / N) * N - moved;
+  };
+  var drift = function (p) {
+    clearTimeout(resume);
+    if (!narrow.matches) { clear(); return; }
+    from = p; since = Date.now(); aim = null; mode = 'drift';
+    items.forEach(function (li, i) {
+      li.style.order = '';
+      li.style.setProperty('--i', i);
+      li.style.animationDelay = -(wrap(p - i + 1.5) / N * ROUND) + 'ms';
+    });
+    list.classList.remove('free', 'drift');
+    list.scrollLeft = 0;
+    void list.offsetWidth; // so the drift starts afresh from here
+    list.classList.add('drift');
+  };
+  // The same picture as an ordinary row, turned so that there are clips to swipe to both ways. Its first place holds clip number "base".
+  var free = function () {
+    if (!narrow.matches) return;
+    var p = where();
+    base = Math.floor(p) + 5;
+    mode = 'free';
+    items.forEach(function (li, i) { li.style.order = wrap(base - i); });
+    list.classList.remove('drift');
+    list.classList.add('free');
+    list.scrollLeft = (base - p) * step();
+  };
+  var clear = function () { // the grid on a computer
+    mode = '';
+    items.forEach(function (li) { li.style.order = li.style.animationDelay = ''; });
+    list.classList.remove('drift', 'free');
+  };
+  var later = function (ms) {
+    clearTimeout(resume);
+    if (mode === 'free' && !hands && !parked) resume = setTimeout(function () { drift(where()); }, ms);
+  };
+  var move = function (by) {
+    var p = where();
+    aim = (aim === null ? Math.round(p) : aim) + by; // one on from the clip its dot shows
+    free();
+    aim = Math.max(base - N + 1, Math.min(base, aim));
+    list.scrollTo({ left: (base - aim) * step(), behavior: 'smooth' });
+    later(2500);
+  };
+  arrows.forEach(function (a, i) { a.addEventListener('click', function () { move(i ? 1 : -1); }); });
+  list.addEventListener('scroll', function () {
+    if (mode === 'drift' && list.scrollLeft > 2) free(); // something other than a finger has scrolled it
+    if (mode === 'free') later(aim === null ? 1200 : 2500);
+  });
+  list.addEventListener('touchstart', function () { hands = true; touched = Date.now(); clearTimeout(resume); aim = null; if (mode === 'drift' || Math.abs(base - where() - 4.5) > 2) free(); }, { passive: true });
+  list.addEventListener('touchmove', function () { touched = Date.now(); }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(function (n) {
+    window.addEventListener(n, function (e) { if (hands && !(e.touches && e.touches.length)) { hands = false; later(300); } }, { passive: true });
+  });
+  list.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hands = true; touched = Infinity; if (mode === 'drift') free(); } });
+  list.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hands = false; later(300); } });
+  if (narrow.addEventListener) narrow.addEventListener('change', function () { hands = false; drift(at); });
 
   var stopped = [], seen = [];
   var warm = function (from, n) {
@@ -1611,13 +1689,22 @@
       v.controls = true; v.parentNode.classList.add('on');
     });
   };
-  var watch = new IntersectionObserver(function (found) {
-    found.forEach(function (x) {
-      seen = seen.filter(function (v) { return v !== x.target; });
-      if (x.isIntersecting) { seen.push(x.target); warm(clips.indexOf(x.target), 3); }
-      run(x.target);
+  // Which clips are on screen, asked four times a second: the row moves without telling anyone.
+  var met = false;
+  var look = function () {
+    var box = list.getBoundingClientRect(), high = window.innerHeight, wide = document.documentElement.clientWidth || window.innerWidth;
+    if (hands && Date.now() - touched > 10000) { hands = false; later(0); } // a finger whose lift never reached the page
+    if (!met && box.top < high && box.bottom > 0) { met = true; if (mode === 'drift') drift(0); } // it starts on the first clip
+    if (mode) { at = wrap(Math.round(where())); mark(); }
+    clips.forEach(function (v, i) {
+      var b = v.parentNode.getBoundingClientRect();
+      var on = Math.min(b.right, wide) - Math.max(b.left, 0) >= b.width * 0.4 && Math.min(b.bottom, high) - Math.max(b.top, 0) >= b.height * 0.4;
+      if (on === seen.indexOf(v) >= 0) return;
+      seen = seen.filter(function (x) { return x !== v; });
+      if (on) { seen.push(v); warm(i, 3); }
+      run(v);
     });
-  }, { threshold: 0.6 });
+  };
   clips.forEach(function (v) {
     v.controls = false; v.muted = true;
     var pic = document.createElement('img'); // the still lies on top until the clip has really drawn a frame
@@ -1630,7 +1717,6 @@
     // would then hide a clip that is playing. Moving time means frames are being drawn.
     v.addEventListener('timeupdate', function () { if (!v.paused && v.currentTime > 0.1) drawn(); });
     v.addEventListener('canplay', function () { if (v.paused) run(v); });
-    watch.observe(v);
   });
   // The first two load right after the page itself, so they're ready when someone scrolls to them.
   if (document.readyState === 'complete') warm(0, 2); else { window.addEventListener('load', function () { warm(0, 2); }); setTimeout(function () { warm(0, 2); }, 2500); }
@@ -1646,6 +1732,8 @@
     if (on) stopped.push(v);
     v.parentNode.classList.toggle('stopped', on);
     run(v);
+    parked = stopped.length > 0;
+    if (parked) { clearTimeout(resume); if (mode === 'drift') free(); } else later(300);
   };
   clips.forEach(function (v) {
     v.parentNode.addEventListener('click', function () {
@@ -1657,11 +1745,15 @@
   list.classList.add('live');
   list.setAttribute('aria-label', list.getAttribute('aria-label') + '. Moving. Press space to pause or play.');
   list.addEventListener('keydown', function (e) {
+    if (e.target === list && mode && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); move(e.key === 'ArrowRight' ? 1 : -1); }
     if (e.target !== list || (e.key !== ' ' && e.key !== 'Enter')) return;
     e.preventDefault();
     var on = stopped.length < clips.length;
     clips.forEach(function (v) { stop(v, on); });
   });
+  drift(0);
+  look();
+  setInterval(look, 250);
 })();
 </script>
 <script>
@@ -1786,7 +1878,7 @@
     pic.src = v.getAttribute('data-pic');
   };
   var go = function () {
-    if (swapped || !near || document.hidden || !v.paused || !v.getAttribute('src')) return;
+    if (swapped || !near || !v.paused || !v.getAttribute('src')) return;
     var p = v.play();
     if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError') swap(); });
   };
@@ -1803,7 +1895,7 @@
     // Some apps neither play nor refuse. A clip that has arrived and still isn't moving a second later is one of those.
     var stuck = 0, tries = 0;
     late = setInterval(function () {
-      if (!near || document.hidden) return;
+      if (!near) return;
       stuck = v.readyState >= 2 ? stuck + 1 : 0;
       if (stuck > 4 || ++tries > 20) swap();
     }, 250);
