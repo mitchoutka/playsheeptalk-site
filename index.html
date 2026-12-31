@@ -1645,7 +1645,8 @@
   };
   var put = function (p) {
     from = p; since = Date.now();
-    if (times) times.forEach(function (a, i) { a.currentTime = wrap(p - i + 1.5) / PACE + delays[i]; });
+    // A whole round is added because play() starts a clip over from its first place if its time is below zero.
+    if (times) times.forEach(function (a, i) { a.currentTime = wrap(p - i + 1.5) / PACE + delays[i] + ROUND; });
     else lay(p);
   };
   var hold = function () {
