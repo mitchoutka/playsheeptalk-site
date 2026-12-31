@@ -714,9 +714,9 @@
   .clips::-webkit-scrollbar { display: none; }
   .clips li { flex: 0 0 var(--w); scroll-snap-align: start; }
   /* On a phone the row drifts from left to right at one steady pace. Every clip travels the same path, a tenth of
-     a round apart, and goes back to the far end once it is out of sight, so the loop never shows. When a finger or an arrow
-     takes over, "free" holds the same picture as an ordinary row that can be swiped (see the script). */
-  .clips.drift, .clips.free { scroll-snap-type: none; overflow-anchor: none; }
+     a round apart, and goes back to the far end once it is out of sight, so the loop never shows. The row is nothing to
+     scroll there: up and down belong to the page, and sideways the script moves the clips along the same path. */
+  .clips.drift { overflow: hidden; scroll-snap-type: none; -webkit-user-select: none; user-select: none; touch-action: pan-y; touch-action: pan-y pinch-zoom; }
   .clips.drift li { animation: clipdrift 84s linear infinite; }
   @keyframes clipdrift { from { transform: translateX(calc((-1.5 - var(--i)) * (100% + 16px))); } to { transform: translateX(calc((8.5 - var(--i)) * (100% + 16px))); } }
   .clips:focus-visible, .clip-arrow:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
@@ -1577,8 +1577,9 @@
 // The clips are silent and play only while on screen. Anyone who asked for less motion,
 // and any browser that refuses to start them, keeps the still and its play button.
 // On a phone the row drifts on its own, left to right, and never waits for a clip. The next clip comes in from the left,
-// so there the clips stand right to left: the dots, the right arrow and the row all go the same way. A finger or a mouse on it holds it. A swipe or an arrow
-// moves it, and it drifts on from there. Pausing a clip holds the row until that clip plays again.
+// so there the clips stand right to left: the dots, the right arrow and the row all go the same way. Scrolling the page past
+// leaves it alone. A sideways swipe or an arrow moves it, and it drifts on from there. A mouse on it holds it, and so does
+// pausing a clip, until that clip plays again.
 (function () {
   var list = document.querySelector('.clips'), nav = document.querySelector('.clip-nav');
   var items = [].slice.call(list.children), N = items.length;
@@ -1610,72 +1611,124 @@
     return;
   }
 
-  // Where the row is, in clips: 2.5 is halfway from the third to the fourth. It only ever counts on.
-  var ROUND = 84000, mode = '', from = 0, since = 0, base = 0, resume, hands = false, touched = 0, parked = false;
+  // Where the row is, in clips: 2.5 is halfway from the third to the fourth. Where a clip stands follows from the time on its
+  // animation and nothing else, so a swipe or an arrow only sets that time. Nothing on the page changes size or scrolls.
+  var ROUND = 84000, PACE = N / ROUND, mode = '', from = 0, since = 0, times = null, delays = [], resume;
+  var act = null, grab = null, down = null, dragged = 0, rolled = 0, mouse = false, parked = false;
   var where = function () {
-    if (mode === 'free') return base - list.scrollLeft / step();
     if (mode !== 'drift') return from;
-    var moved = list.scrollLeft / step(), guess = from + (Date.now() - since) / ROUND * N; // the clock, put right by what the browser is really drawing
-    var m = /matrix\(([^)]+)\)/.exec(getComputedStyle(items[0]).transform);
-    if (!m) return guess - moved;
-    var real = m[1].split(',')[4] / step();
-    return real + Math.round((guess - real) / N) * N - moved;
+    if (times && times[0].currentTime !== null) return (times[0].currentTime - delays[0]) * PACE - 1.5;
+    return from + (Date.now() - since) * PACE;
   };
-  var drift = function (p) {
-    clearTimeout(resume);
-    if (!narrow.matches) { clear(); return; }
-    from = p; since = Date.now(); aim = null; mode = 'drift';
+  var lay = function (p) { // every clip on its place along the path, by its animation's delay
     items.forEach(function (li, i) {
-      li.style.order = '';
       li.style.setProperty('--i', i);
-      li.style.animationDelay = -(wrap(p - i + 1.5) / N * ROUND) + 'ms';
+      li.style.animationDelay = (delays[i] = -(wrap(p - i + 1.5) / PACE)) + 'ms';
     });
-    list.classList.remove('free', 'drift');
-    list.scrollLeft = 0;
+    list.classList.remove('drift');
     void list.offsetWidth; // so the drift starts afresh from here
     list.classList.add('drift');
   };
-  // The same picture as an ordinary row, turned so that there are clips to swipe to both ways. Its first place holds clip number "base".
-  var free = function () {
-    if (!narrow.matches) return;
-    var p = where();
-    base = Math.floor(p) + 5;
-    mode = 'free';
-    items.forEach(function (li, i) { li.style.order = wrap(base - i); });
-    list.classList.remove('drift');
-    list.classList.add('free');
-    list.scrollLeft = (base - p) * step();
-  };
-  var clear = function () { // the grid on a computer
-    mode = '';
-    items.forEach(function (li) { li.style.order = li.style.animationDelay = ''; });
-    list.classList.remove('drift', 'free');
-  };
-  var later = function (ms) {
+  var stay = function (on) { items.forEach(function (li) { li.style.animationPlayState = on ? 'paused' : ''; }); };
+  var start = function (p) {
     clearTimeout(resume);
-    if (mode === 'free' && !hands && !parked) resume = setTimeout(function () { drift(where()); }, ms);
+    act = grab = times = aim = null;
+    from = p; since = Date.now();
+    stay(false);
+    if (!narrow.matches) { mode = ''; list.classList.remove('drift'); return; } // the grid on a computer
+    mode = 'drift';
+    lay(p);
+    var found = items.map(function (li) {
+      return li.getAnimations && li.getAnimations().filter(function (a) { return a.animationName === 'clipdrift'; })[0];
+    });
+    if (found.every(Boolean)) times = found; // an old browser has none of these: there the delays are set anew instead
+  };
+  var put = function (p) {
+    from = p; since = Date.now();
+    if (times) times.forEach(function (a, i) { a.currentTime = wrap(p - i + 1.5) / PACE + delays[i]; });
+    else lay(p);
+  };
+  var hold = function () {
+    clearTimeout(resume);
+    if (mode !== 'drift') return;
+    from = where();
+    mode = 'held';
+    if (times) { times.forEach(function (a) { a.pause(); }); put(from); } else stay(true);
+  };
+  var go = function () {
+    clearTimeout(resume);
+    if (mode !== 'held' || act || grab && grab.on || mouse || parked) return;
+    aim = null; since = Date.now(); mode = 'drift';
+    if (times) times.forEach(function (a) { a.play(); }); else stay(false);
+  };
+  var later = function (ms) { clearTimeout(resume); resume = setTimeout(go, ms); };
+  // A move under way: "to" gives the place for the time since it began, or nothing once it has arrived.
+  var tick = function () {
+    if (!act) return;
+    var t = Date.now() - act.since, over = t >= act.time, rest = act.rest;
+    put(act.to(over ? act.time : t));
+    if (over) { act = null; if (rest) later(rest); else go(); }
+  };
+  var frame = function () { if (act) { tick(); requestAnimationFrame(frame); } };
+  var glide = function (to, time, rest) {
+    var was = act;
+    act = { to: to, time: time, rest: rest, since: Date.now() };
+    if (!was) requestAnimationFrame(frame);
   };
   var move = function (by) {
-    var p = where();
-    aim = (aim === null ? Math.round(p) : aim) + by; // one on from the clip its dot shows
-    free();
-    aim = Math.max(base - N + 1, Math.min(base, aim));
-    list.scrollTo({ left: (base - aim) * step(), behavior: 'smooth' });
-    later(2500);
+    if (!mode) return;
+    hold();
+    aim = (aim === null ? Math.round(from) : aim) + by; // one on from the clip its dot shows
+    var a = from, b = aim;
+    glide(function (t) { return b + (a - b) * Math.pow(1 - t / 450, 3); }, 450, 2500);
   };
   arrows.forEach(function (a, i) { a.addEventListener('click', function () { move(i ? 1 : -1); }); });
-  list.addEventListener('scroll', function () {
-    if (mode === 'drift' && list.scrollLeft > 2) free(); // something other than a finger has scrolled it
-    if (mode === 'free') later(aim === null ? 1200 : 2500);
+  // Let go, it runs on and eases into the drift, or to a stop where something holds the row.
+  var fling = function (v) {
+    var a = from, end = mouse || parked ? 0 : PACE, T = 325;
+    glide(function (t) { return a + end * t + (v - end) * T * (1 - Math.exp(-t / T)); }, 1600, 0);
+  };
+  var drop = function (v) {
+    var g = grab;
+    grab = null;
+    if (g && g.on) { dragged = Date.now(); fling(v || 0); }
+  };
+  list.addEventListener('pointerdown', function (e) {
+    down = { y: window.scrollY, rolling: Date.now() - rolled < 150 };
+    if (!mode || e.button > 0 || grab) return;
+    grab = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false };
   });
-  list.addEventListener('touchstart', function () { hands = true; touched = Date.now(); clearTimeout(resume); aim = null; if (mode === 'drift' || Math.abs(base - where() - 4.5) > 2) free(); }, { passive: true });
-  list.addEventListener('touchmove', function () { touched = Date.now(); }, { passive: true });
-  ['touchend', 'touchcancel'].forEach(function (n) {
-    window.addEventListener(n, function (e) { if (hands && !(e.touches && e.touches.length)) { hands = false; later(300); } }, { passive: true });
+  list.addEventListener('pointermove', function (e) {
+    var g = grab, x = e.clientX, now = Date.now();
+    if (!g || e.pointerId !== g.id) return;
+    if (!g.on) {
+      var dx = Math.abs(x - g.x), dy = Math.abs(e.clientY - g.y);
+      if (dx < 8 && dy < 8) return;
+      if (dy >= dx) { grab = null; return; } // up or down: that is the page's, and the row takes no notice
+      act = null; hold(); aim = null;
+      g.on = true; g.x = x; g.from = from; g.step = step(); g.path = [];
+      try { list.setPointerCapture(g.id); } catch (err) {}
+    }
+    g.path = g.path.filter(function (q) { return now - q.t < 100; });
+    g.path.push({ t: now, x: x });
+    put(g.from + (x - g.x) / g.step);
   });
-  list.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hands = true; touched = Infinity; if (mode === 'drift') free(); } });
-  list.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hands = false; later(300); } });
-  if (narrow.addEventListener) narrow.addEventListener('change', function () { hands = false; drift(at); });
+  window.addEventListener('pointerup', function (e) {
+    var g = grab, now = Date.now();
+    if (!g || e.pointerId !== g.id) return;
+    var a = g.on && g.path[0], b = a && g.path[g.path.length - 1];
+    drop(a && b.t > a.t && now - b.t < 80 ? Math.max(-3, Math.min(3, (b.x - a.x) / (b.t - a.t))) / g.step : 0);
+  });
+  window.addEventListener('pointercancel', function (e) { if (grab && e.pointerId === grab.id) drop(0); });
+  window.addEventListener('scroll', function () { rolled = Date.now(); }, { passive: true });
+  // The end of a swipe, or a touch that stops the page while it is still rolling, is not a tap on a clip.
+  list.addEventListener('click', function (e) {
+    if (Date.now() - dragged < 400 || down && (down.rolling || Math.abs(window.scrollY - down.y) > 2)) e.stopPropagation();
+  }, true);
+  list.addEventListener('scroll', function () { if (mode) list.scrollLeft = list.scrollTop = 0; }); // a screen reader or a search may scroll it
+  list.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { mouse = true; if (!act) hold(); } });
+  list.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { mouse = false; if (!act) later(300); } });
+  if (narrow.addEventListener) narrow.addEventListener('change', function () { mouse = false; start(at); });
 
   var stopped = [], seen = [];
   var warm = function (from, n) {
@@ -1693,8 +1746,9 @@
   var met = false;
   var look = function () {
     var box = list.getBoundingClientRect(), high = window.innerHeight, wide = document.documentElement.clientWidth || window.innerWidth;
-    if (hands && Date.now() - touched > 10000) { hands = false; later(0); } // a finger whose lift never reached the page
-    if (!met && box.top < high && box.bottom > 0) { met = true; if (mode === 'drift') drift(0); } // it starts on the first clip
+    tick(); // for an app that shows the page but gives it no frames
+    if (grab && grab.on && Date.now() - grab.path[grab.path.length - 1].t > 10000) drop(0); // a finger whose lift never reached the page
+    if (!met && box.top < high && box.bottom > 0) { met = true; if (mode === 'drift') put(0); } // it starts on the first clip
     if (mode) { at = wrap(Math.round(where())); mark(); }
     clips.forEach(function (v, i) {
       var b = v.parentNode.getBoundingClientRect();
@@ -1733,7 +1787,7 @@
     v.parentNode.classList.toggle('stopped', on);
     run(v);
     parked = stopped.length > 0;
-    if (parked) { clearTimeout(resume); if (mode === 'drift') free(); } else later(300);
+    if (parked) { act = null; hold(); } else later(300);
   };
   clips.forEach(function (v) {
     v.parentNode.addEventListener('click', function () {
@@ -1751,7 +1805,7 @@
     var on = stopped.length < clips.length;
     clips.forEach(function (v) { stop(v, on); });
   });
-  drift(0);
+  start(0);
   look();
   setInterval(look, 250);
 })();
