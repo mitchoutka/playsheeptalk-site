@@ -752,16 +752,7 @@
   .quote .said { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
   .quote-note { margin-top: 16px; font-size: 13px; color: var(--ink-soft); text-align: center; }
 
-  /* ---------- the letter ---------- */
-  .letter-sec { background: var(--cream-deep); padding: 44px 0 56px; }
-  .letter-sec h2 { font-size: clamp(39.7px, 10.58vw, 58.2px); }
-  .letter p { margin-top: 16px; font-size: 17px; line-height: 1.55; text-wrap: pretty; }
-  .letter .sign { margin-top: 22px; font-size: 15px; color: var(--ink-soft); }
-  .pen { display: block; position: relative; width: 143px; margin: 0 0 4px -1px; }
-  .pen img { width: 100%; height: auto; }
-  .pen canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
-
-  /* ---------- "Play tonight", after the clips, the games, the reviews and the letter ---------- */
+  /* ---------- "Play tonight", after the clips, the games and the reviews ---------- */
   .go-row { text-align: center; margin-top: 32px; }
   .go { /* the menu's own download button, bigger */
     display: inline-block; background: var(--rose); color: #fff; text-decoration: none;
@@ -771,17 +762,6 @@
   .go:hover { opacity: 0.88; }
   .go:active { transform: translateY(2px); }
   .go:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
-  .letter .go-row { text-align: left; margin-top: 30px; }
-  /* prints dropped on a table: small, tilted, overlapping, no face covered */
-  .collage { position: relative; width: 100%; max-width: 350px; aspect-ratio: 1 / 0.94; margin: 30px auto 32px; }
-  .collage img {
-    position: absolute; height: auto; aspect-ratio: 4 / 5; object-fit: cover;
-    border: solid #FFFDF9; border-width: 7px 7px 20px; border-radius: 3px; background: #FFFDF9;
-    box-shadow: 0 1px 2px rgba(51, 36, 26, 0.18), 0 10px 22px rgba(51, 36, 26, 0.18);
-  }
-  .collage img:nth-child(1) { left: 1%; top: 9%; width: 58%; transform: rotate(-4deg); }
-  .collage img:nth-child(2) { left: 53%; top: 47%; width: 40%; transform: rotate(-3deg); z-index: 2; }
-  .collage img:nth-child(3) { left: 56%; top: 0; width: 40%; transform: rotate(5deg); z-index: 1; }
 
   @media (min-width: 820px) {
     .clips-sec { padding: 28px 0 84px; }
@@ -789,10 +769,6 @@
     .clips li { min-width: 0; }
     .clip-nav { display: none; }
     .clips-sec .lede { max-width: 60ch; }
-    .letter-sec { padding: 56px 0 96px; }
-    .letter-inner { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: center; }
-    .collage { max-width: 440px; margin: 44px auto 0; }
-    .letter p:first-child { margin-top: 0; }
   }
   @media (min-width: 1150px) { .clips-sec .wrap { max-width: 1144px; } } /* ten clips, two rows of five */
   /* ---------- someone who scanned a Founders Card ---------- */
@@ -831,9 +807,6 @@
     /* further down, each part rises a little the first time it comes into view */
     .rise { opacity: 0; translate: 0 12px; }
     .rise.up { opacity: 1; translate: 0 0; transition: opacity 0.8s ease-out, translate 0.9s cubic-bezier(0.25, 0.5, 0.25, 1); transition-delay: calc(var(--n, 0) * 100ms); }
-    /* the family photos fade in slowly, each starting while the one before is still arriving; their tilt never changes */
-    .print { opacity: 0; translate: 0 8px; }
-    .print.up { opacity: 1; translate: 0 0; transition: opacity 1.2s ease-in-out, translate 1.3s ease-out; transition-delay: calc(var(--n, 0) * 300ms); }
     /* the hills drift a little behind the phone as the page scrolls, where the browser can do that by itself */
     @supports (animation-timeline: scroll()) {
       .stage-hills { animation: drift linear both; animation-timeline: scroll(); animation-range: 0px 700px; }
@@ -1462,28 +1435,6 @@
   </div>
 </section>
 
-<section class="letter-sec" id="story">
-  <div class="wrap letter-inner">
-    <div>
-      <h2>From <span class="hl">our family</span> to yours</h2>
-      <div class="collage">
-        <img loading="lazy" decoding="async" src="images/web/family-all.webp" alt="Mitchell and his wife laughing with their two children in a golden field" width="960" height="1199">
-        <img loading="lazy" decoding="async" src="images/web/family-sunset.webp" alt="Mitchell's wife lifting their baby up for a kiss at sunset" width="560" height="700">
-        <img loading="lazy" decoding="async" src="images/web/family-lift.webp" alt="Mitchell lifting their laughing older child into the air" width="560" height="700">
-      </div>
-    </div>
-    <div class="letter">
-      <p>Do you remember when talking for hours was easy? These days, my wife and I can't finish a sentence without a little voice yelling "I need a wipe!" from the bathroom.</p>
-      <p>It's not that we don't want to talk, but after work, the house, and keeping tiny humans alive, it takes all the effort in the world not to collapse on the couch and scroll.</p>
-      <p>For us, it's balancing two little kids, our walk with the Lord, our careers, and our marriage. For others, it might be night shifts, long distance, or a house that's suddenly gone quiet. Life gets loud, and the conversations that matter are often the first to go.</p>
-      <p>Seven years of marriage has taught me this: staying connected is a discipline of many small moments. Sharing moments of appreciation and laughter, and reaching for each other instead of our phones. SheepTalk makes space for those moments, a few minutes a day, until connecting becomes a habit that feels like a game. Because it is!</p>
-      <p>So tonight, before the scrolling starts, play one game together. An hour later, you might look up and find you're still talking.</p>
-      <p class="sign"><span class="pen"><img loading="lazy" decoding="async" src="images/web/mitchell-signature-first-name.svg" alt="Mitchell's signature" width="730" height="302"></span>Founder of SheepTalk</p>
-      <div class="go-row"><a class="go" href="#download">Play tonight</a></div>
-    </div>
-  </div>
-</section>
-
 <section class="theo-sec" id="theo">
   <div class="wrap theo-inner">
     <div>
@@ -1812,13 +1763,13 @@
 })();
 </script>
 <script>
-// Each part below the top rises a little the first time it comes into view, and the family photos fade in one over another.
-// Reading never waits: the letter's words, the store buttons and anything already on screen are left alone.
+// Each part below the top rises a little the first time it comes into view.
+// Reading never waits: the store buttons and anything already on screen are left alone.
 (function () {
   if (!window.IntersectionObserver || !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var groups = [
     ['.clips-sec h2'], ['.clips', 'li'], ['.pcgr h2'], ['.five h2'], ['.steps', '.step'], ['.phone-wrap'], ['.five-script'],
-    ['.quotes h2'], ['.quote-list', '.quote'], ['.letter-sec h2'], ['.collage', 'img', 'print'], ['.theo-sec h2'], ['.theo-stage'],
+    ['.quotes h2'], ['.quote-list', '.quote'], ['.theo-sec h2'], ['.theo-stage'],
     ['.level h2'], ['.level .fan'], ['.games-copy h2'], ['.pcgr-grid', '.tile'], ['.cta h2']
   ];
   var eye = new IntersectionObserver(function (found) {
@@ -1830,7 +1781,7 @@
         var pic = p.tagName === 'IMG' ? p : p.querySelector('img');
         if (pic && !pic.complete) { pic.addEventListener('load', show); pic.addEventListener('error', show); setTimeout(show, 800); }
         else show();
-        setTimeout(function () { p.classList.remove('rise', 'print', 'up'); p.style.removeProperty('--n'); }, 3000);
+        setTimeout(function () { p.classList.remove('rise', 'up'); p.style.removeProperty('--n'); }, 3000);
       });
     });
   }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
@@ -1838,7 +1789,7 @@
     var box = document.querySelector(g[0]);
     if (!box || box.getBoundingClientRect().top < window.innerHeight) return;
     box.parts = g[1] ? [].slice.call(box.querySelectorAll(g[1])) : [box];
-    box.parts.forEach(function (p, i) { p.classList.add(g[2] || 'rise'); p.style.setProperty('--n', Math.min(i, 4)); });
+    box.parts.forEach(function (p, i) { p.classList.add('rise'); p.style.setProperty('--n', Math.min(i, 4)); });
     eye.observe(box);
   });
 })();
@@ -1850,67 +1801,6 @@
   var i = /Android/i.test(ua) ? 1 : /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 0 : -1;
   if (i < 0 || !stores[i]) return;
   [].forEach.call(document.querySelectorAll('.go'), function (a) { a.href = stores[i].href; });
-})();
-</script>
-<script>
-// His signature writes itself once, when someone scrolls to it. The finished picture is the img in the page: this draws
-// the pen's path on a canvas over it, shows only the ink under the path so far, and then hands back to the img.
-// With Reduce Motion on, or without this script, the img is all there is.
-(function () {
-  var box = document.querySelector('.pen'), img = box.querySelector('img'), pad = document.createElement('canvas');
-  var g = pad.getContext && pad.getContext('2d');
-  if (!g || !window.IntersectionObserver || !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  // Six strokes in the order he writes them: the M with its long tail, the "i", its dot, the "t", "chel", the last l. Each point is x,y,half the pen's width.
-  var strokes = '60,130,7 67,124,7 74,119,7 81,113,7 89,108,8 96,103,8 104,98,8 111,94,9 119,89,10 127,85,11 135,81,11 141,75,13 142,79,13 138,88,13 135,96,12 130,104,11 125,111,11 119,118,11 113,124,11 106,130,11 99,136,12 102,135,12 109,129,13 117,124,13 124,119,13 132,115,12 140,110,11 148,106,11 157,103,12 165,100,13 173,95,13 180,90,13 188,85,12 195,82,11 190,89,9 184,96,6 178,102,6 171,108,8 164,114,9 157,119,10 150,125,11 143,131,12 146,129,13 153,124,13 160,118,14 167,112,15 174,107,15 181,101,15 189,97,15 197,93,15 206,90,14 214,87,12 222,83,10 229,77,9 236,72,9 244,68,9 252,63,9 260,59,9 268,54,9 276,50,9 284,46,9 292,42,9 300,38,9 308,35,9 317,31,10 325,28,10 333,25,10 342,22,9 351,20,9 360,18,9 368,16,10 377,13,11 382,13,12 375,19,12 369,26,12 363,33,11 357,39,10 349,44,10 342,49,10 335,55,9 327,60,9 320,65,9 313,70,9 305,75,9 298,80,9 290,86,9 283,91,9 275,96,9 268,101,10 261,106,10 253,111,10 246,116,10 238,121,10 231,126,10 223,131,10 216,136,10 208,141,10 201,146,10 193,151,9 186,157,9 179,162,9 171,167,9 164,172,10 156,177,10 149,182,10 141,187,10 134,192,11 126,197,11 119,202,11 111,207,11 104,212,11 97,218,11 90,223,11 83,229,11 76,234,11 69,240,11 62,246,10 55,252,10 48,258,10 41,263,10 34,269,10 27,275,10 21,281,10 14,288,9 8,294,9|217,173,10 224,168,10 232,162,10 239,157,11 246,151,12 253,145,13 260,138,13 267,133,13 276,135,13 283,140,14 285,148,14 280,155,12 273,162,8 265,167,7 260,170,6|299,107,11 304,105,11|260,170,6 267,164,6 274,159,6 280,152,8 286,145,13 293,139,14 301,135,14 309,131,13 316,126,13 323,120,14 330,113,14 335,107,13 341,100,12 348,93,12 352,89,12|353,131,10 346,136,10 339,142,9 332,148,9 325,153,9 318,160,10 313,167,11 310,173,12 319,172,12 328,171,11 336,168,10 345,165,10 353,162,11 362,160,12 370,156,12 378,151,12 385,145,13 392,140,13 398,134,14 401,125,11 405,117,9 411,111,8 418,104,8 423,97,8 429,90,9 433,82,10 435,81,11 430,89,10 426,97,10 420,104,8 414,110,8 408,117,9 402,124,12 400,132,14 409,132,14 418,130,13 427,128,12 435,125,13 443,121,12 451,117,12 452,124,12 448,132,11 443,139,11 436,145,11 428,150,11 422,156,11 415,162,10 408,168,9 404,172,10 411,166,10 418,160,10 424,154,12 432,148,14 440,144,14 448,145,13 457,145,13 465,141,13 472,135,11 479,130,10 486,124,9 493,119,8 501,113,8 508,108,10 507,109,10 500,115,10 493,120,10 485,126,9 478,131,9 470,136,10 463,141,12 457,148,13 455,156,14 457,165,13 465,169,12 473,168,10 482,164,9 489,159,9 497,155,9 505,151,11 514,149,12 522,145,12 530,140,12 537,135,11 544,130,11 552,124,11 559,119,12 566,113,12 573,108,11 579,101,8 584,94,8 589,87,8 595,80,8 602,73,7 608,67,7 614,60,8 614,62,8 608,69,8 602,75,8 596,82,7 590,89,8 583,95,9 577,102,9 571,108,10 564,114,11 558,120,11 550,126,11 543,131,10 536,137,10 529,142,7 521,147,6 515,153,9 512,162,10 508,170,10 505,174,10 509,167,11 514,159,12 520,152,12 526,146,12 533,140,12 540,134,11 547,128,10 554,123,9 561,117,11 568,112,13 575,106,13 584,103,13 593,102,12 601,98,10 603,96,9|719,28,9 712,33,9 704,38,10 697,43,11 689,48,12 681,53,12 674,58,13 667,65,13 663,73,13 657,79,11 651,86,10 644,92,10 638,98,10 631,104,9 624,110,9 617,116,9 610,122,9 603,128,9 597,134,9 590,140,9 583,146,10 577,152,10 570,159,10 564,165,10 557,171,10 550,177,9 543,183,9 536,188,8 529,195,8 524,202,8 522,204,8'.split('|').map(function (s) { return s.split(' ').map(function (p) { return p.split(',').map(Number); }); });
-  var LIFT = 50, steps = [], clock = 90; // about 1.8 seconds in all; it was twice that until he asked for faster
-  strokes.forEach(function (s) {
-    var far = [0];
-    for (var i = 1; i < s.length; i++) far.push(far[i - 1] + Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]));
-    var time = 30 + far[s.length - 1] * 0.45;
-    steps.push({ points: s, far: far, from: clock, time: time });
-    clock += time + LIFT;
-  });
-  var done = function () { img.style.opacity = ''; if (pad.parentNode) pad.parentNode.removeChild(pad); };
-  var write = function () {
-    var w = Math.round(box.clientWidth * Math.min(3, Math.max(2, window.devicePixelRatio || 1))), k = w / 730, h = Math.round(302 * k), start = null;
-    var ink = document.createElement('canvas');
-    ink.width = pad.width = w; ink.height = pad.height = h;
-    try { ink.getContext('2d').drawImage(img, 0, 0, w, h); } catch (e) { done(); return; }
-    box.appendChild(pad);
-    g.lineCap = g.lineJoin = 'round';
-    var frame = function (now) {
-      if (start === null) start = now;
-      var t = now - start;
-      if (t >= clock) { done(); return; }
-      g.globalCompositeOperation = 'source-over';
-      g.clearRect(0, 0, w, h);
-      steps.forEach(function (s) {
-        var u = Math.min(1, (t - s.from) / s.time);
-        if (u <= 0) return;
-        var reach = s.far[s.far.length - 1] * (u + Math.sin(2 * Math.PI * u) * -0.08); // a touch slower at each end of a stroke
-        for (var i = 1; i < s.points.length && s.far[i - 1] < reach; i++) {
-          var a = s.points[i - 1], b = s.points[i], part = Math.min(1, (reach - s.far[i - 1]) / (s.far[i] - s.far[i - 1] || 1));
-          g.lineWidth = (a[2] + b[2]) * k;
-          g.beginPath();
-          g.moveTo(a[0] * k, a[1] * k);
-          g.lineTo((a[0] + (b[0] - a[0]) * part) * k, (a[1] + (b[1] - a[1]) * part) * k);
-          g.stroke();
-        }
-      });
-      g.globalCompositeOperation = 'source-in';
-      g.drawImage(ink, 0, 0);
-      requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
-  };
-  var eye = new IntersectionObserver(function (found) {
-    if (!found[found.length - 1].isIntersecting) return;
-    eye.disconnect();
-    if (img.complete && img.naturalWidth) write();
-    else { img.addEventListener('load', write); img.addEventListener('error', done); }
-  }, { threshold: 0.9, rootMargin: '0px 0px -10% 0px' });
-  img.style.opacity = 0;
-  eye.observe(box);
 })();
 </script>
 <script>
